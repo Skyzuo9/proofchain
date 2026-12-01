@@ -1,0 +1,483 @@
+{
+  "toolchain": "leanprover/lean4:v4.16.0",
+  "allowed_axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "verified_at": "2026-12-01T16:43:39Z",
+  "all_passed": true,
+  "problems": [
+    {
+      "problem_id": "PC-000",
+      "lean_module": "ProofChain.PC000",
+      "kernel_verified": true,
+      "declarations": [
+        {
+          "node_id": "W0",
+          "full_name": "ProofChain.PC000.warmup_anchor_sq_expand",
+          "status": "verified",
+          "axioms": [
+            "propext",
+            "Quot.sound"
+          ],
+          "forbidden_axioms": [],
+          "passed": true
+        }
+      ],
+      "errors": []
+    },
+    {
+      "problem_id": "PC-001",
+      "lean_module": "ProofChain.PC001",
+      "kernel_verified": true,
+      "declarations": [
+        {
+          "node_id": "L1",
+          "full_name": "ProofChain.PC001.mod4_mul_eq_one",
+          "status": "verified",
+          "axioms": [
+            "propext"
+          ],
+          "forbidden_axioms": [],
+          "passed": true
+        },
+        {
+          "node_id": "L2",
+          "full_name": "ProofChain.PC001.exists_prime_mod4_eq_three_dvd",
+          "status": "verified",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "forbidden_axioms": [],
+          "passed": true
+        },
+        {
+          "node_id": "L4",
+          "full_name": "ProofChain.PC001.euclid_4k3_construct",
+          "status": "verified",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "forbidden_axioms": [],
+          "passed": true
+        },
+        {
+          "node_id": "L5",
+          "full_name": "ProofChain.PC001.exists_gt_prime_mod4_three",
+          "status": "verified",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "forbidden_axioms": [],
+          "passed": true
+        },
+        {
+          "node_id": "MAIN",
+          "full_name": "ProofChain.PC001.infinitely_many_primes_4k_plus_3",
+          "status": "verified",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "forbidden_axioms": [],
+          "passed": true
+        }
+      ],
+      "errors": []
+    },
+    {
+      "problem_id": "PC-002",
+      "lean_module": "ProofChain.PC002",
+      "kernel_verified": true,
+      "declarations": [
+        {
+          "node_id": "S1",
+          "full_name": "ProofChain.PC002.schur_color_flip",
+          "status": "verified",
+          "axioms": [
+            "propext"
+          ],
+          "forbidden_axioms": [],
+          "passed": true
+        },
+        {
+          "node_id": "S2",
+          "full_name": "ProofChain.PC002.schur_pair_1_2",
+          "status": "verified",
+          "axioms": [
+            "propext"
+          ],
+          "forbidden_axioms": [],
+          "passed": true
+        },
+        {
+          "node_id": "S3",
+          "full_name": "ProofChain.PC002.schur_force_4",
+          "status": "verified",
+          "axioms": [
+            "propext"
+          ],
+          "forbidden_axioms": [],
+          "passed": true
+        },
+        {
+          "node_id": "S4",
+          "full_name": "ProofChain.PC002.schur_ramsey_core",
+          "status": "verified",
+          "axioms": [
+            "propext"
+          ],
+          "forbidden_axioms": [],
+          "passed": true
+        },
+        {
+          "node_id": "MAIN",
+          "full_name": "ProofChain.PC002.schur_two_colors_five",
+          "status": "verified",
+          "axioms": [
+            "propext"
+          ],
+          "forbidden_axioms": [],
+          "passed": true
+        }
+      ],
+      "errors": []
+    },
+    {
+      "problem_id": "PC-003",
+      "lean_module": "ProofChain.PC003",
+      "kernel_verified": true,
+      "declarations": [
+        {
+          "node_id": "E1",
+          "full_name": "ProofChain.PC003.erdos_straus_even",
+          "status": "verified",
+          "axioms": [
+            "propext",
+            "Quot.sound"
+          ],
+          "forbidden_axioms": [],
+          "passed": true
+        },
+        {
+          "node_id": "E2",
+          "full_name": "ProofChain.PC003.erdos_straus_mod4_eq3",
+          "status": "verified",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "forbidden_axioms": [],
+          "passed": true
+        },
+        {
+          "node_id": "E3",
+          "full_name": "ProofChain.PC003.erdos_straus_mod8_eq5",
+          "status": "verified",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "forbidden_axioms": [],
+          "passed": true
+        }
+      ],
+      "errors": []
+    },
+    {
+      "problem_id": "PC-004",
+      "lean_module": "ProofChain.PC004",
+      "kernel_verified": true,
+      "declarations": [
+        {
+          "node_id": "P1",
+          "full_name": "ProofChain.PC004.cube_mod9_values",
+          "status": "verified",
+          "axioms": [
+            "propext"
+          ],
+          "forbidden_axioms": [],
+          "passed": true
+        },
+        {
+          "node_id": "P2",
+          "full_name": "ProofChain.PC004.no_two_cubes_mod9_eq4",
+          "status": "verified",
+          "axioms": [
+            "propext",
+            "Quot.sound"
+          ],
+          "forbidden_axioms": [],
+          "passed": true
+        },
+        {
+          "node_id": "P3",
+          "full_name": "ProofChain.PC004.refute_euler_fifth_power_subgoal",
+          "status": "refuted",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "forbidden_axioms": [],
+          "passed": true
+        }
+      ],
+      "errors": []
+    },
+    {
+      "problem_id": "PC-005",
+      "lean_module": "ProofChain.PC005",
+      "kernel_verified": true,
+      "declarations": [
+        {
+          "node_id": "R1",
+          "full_name": "ProofChain.PC005.ramsey_3_3_lower_5",
+          "status": "verified",
+          "axioms": [],
+          "forbidden_axioms": [],
+          "passed": true
+        },
+        {
+          "node_id": "R2",
+          "full_name": "ProofChain.PC005.pigeonhole_five_bools",
+          "status": "verified",
+          "axioms": [],
+          "forbidden_axioms": [],
+          "passed": true
+        },
+        {
+          "node_id": "R3",
+          "full_name": "ProofChain.PC005.triangle_from_three_neighbors",
+          "status": "verified",
+          "axioms": [
+            "propext"
+          ],
+          "forbidden_axioms": [],
+          "passed": true
+        },
+        {
+          "node_id": "MAIN",
+          "full_name": "ProofChain.PC005.ramsey_3_3_upper_6",
+          "status": "verified",
+          "axioms": [
+            "propext"
+          ],
+          "forbidden_axioms": [],
+          "passed": true
+        }
+      ],
+      "errors": []
+    },
+    {
+      "problem_id": "PC-006",
+      "lean_module": "ProofChain.PC006",
+      "kernel_verified": true,
+      "declarations": [
+        {
+          "node_id": "SC1",
+          "full_name": "ProofChain.PC006.schur3_lower_bound_13",
+          "status": "verified",
+          "axioms": [
+            "propext"
+          ],
+          "forbidden_axioms": [],
+          "passed": true
+        }
+      ],
+      "errors": []
+    },
+    {
+      "problem_id": "PC-007",
+      "lean_module": "ProofChain.PC007",
+      "kernel_verified": true,
+      "declarations": [
+        {
+          "node_id": "W1",
+          "full_name": "ProofChain.PC007.vdw_2_3_lower_8",
+          "status": "verified",
+          "axioms": [
+            "propext",
+            "Quot.sound"
+          ],
+          "forbidden_axioms": [],
+          "passed": true
+        },
+        {
+          "node_id": "W2",
+          "full_name": "ProofChain.PC007.vdw_color_symmetry",
+          "status": "verified",
+          "axioms": [
+            "propext",
+            "Quot.sound"
+          ],
+          "forbidden_axioms": [],
+          "passed": true
+        }
+      ],
+      "errors": []
+    },
+    {
+      "problem_id": "PC-008",
+      "lean_module": "ProofChain.PC008",
+      "kernel_verified": true,
+      "declarations": [
+        {
+          "node_id": "G1",
+          "full_name": "ProofChain.PC008.egz_n_eq_2",
+          "status": "verified",
+          "axioms": [
+            "propext",
+            "Quot.sound"
+          ],
+          "forbidden_axioms": [],
+          "passed": true
+        },
+        {
+          "node_id": "G2",
+          "full_name": "ProofChain.PC008.egz_n_eq_3",
+          "status": "verified",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "forbidden_axioms": [],
+          "passed": true
+        }
+      ],
+      "errors": []
+    },
+    {
+      "problem_id": "PC-009",
+      "lean_module": "ProofChain.PC009",
+      "kernel_verified": true,
+      "declarations": [
+        {
+          "node_id": "F1",
+          "full_name": "ProofChain.PC009.brahmagupta_fibonacci",
+          "status": "verified",
+          "axioms": [
+            "propext",
+            "Quot.sound"
+          ],
+          "forbidden_axioms": [],
+          "passed": true
+        },
+        {
+          "node_id": "F2",
+          "full_name": "ProofChain.PC009.sum_two_squares_mul",
+          "status": "verified",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "forbidden_axioms": [],
+          "passed": true
+        },
+        {
+          "node_id": "F3",
+          "full_name": "ProofChain.PC009.two_is_sum_of_two_squares",
+          "status": "verified",
+          "axioms": [
+            "propext"
+          ],
+          "forbidden_axioms": [],
+          "passed": true
+        }
+      ],
+      "errors": []
+    },
+    {
+      "problem_id": "PC-010",
+      "lean_module": "ProofChain.PC010",
+      "kernel_verified": true,
+      "declarations": [
+        {
+          "node_id": "U1",
+          "full_name": "ProofChain.PC010.union_closed_n1_half",
+          "status": "verified",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "forbidden_axioms": [],
+          "passed": true
+        }
+      ],
+      "errors": []
+    },
+    {
+      "problem_id": "PC-011",
+      "lean_module": "ProofChain.PC011",
+      "kernel_verified": true,
+      "declarations": [
+        {
+          "node_id": "LR1",
+          "full_name": "ProofChain.PC011.lonely_runner_k1",
+          "status": "verified",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "forbidden_axioms": [],
+          "passed": true
+        }
+      ],
+      "errors": []
+    },
+    {
+      "problem_id": "PC-012",
+      "lean_module": "ProofChain.PC012",
+      "kernel_verified": true,
+      "declarations": [
+        {
+          "node_id": "RL1",
+          "full_name": "ProofChain.PC012.paley17_shift_sub",
+          "status": "verified",
+          "axioms": [
+            "propext",
+            "Quot.sound"
+          ],
+          "forbidden_axioms": [],
+          "passed": true
+        },
+        {
+          "node_id": "RL2",
+          "full_name": "ProofChain.PC012.paley17_no_mono_k4_from_zero",
+          "status": "verified",
+          "axioms": [
+            "propext"
+          ],
+          "forbidden_axioms": [],
+          "passed": true
+        },
+        {
+          "node_id": "RL3",
+          "full_name": "ProofChain.PC012.ramsey_4_4_lower_17",
+          "status": "verified",
+          "axioms": [
+            "propext",
+            "Quot.sound"
+          ],
+          "forbidden_axioms": [],
+          "passed": true
+        }
+      ],
+      "errors": []
+    }
+  ]
+}

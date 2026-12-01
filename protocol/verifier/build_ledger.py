@@ -21,6 +21,7 @@ from typing import Any, Dict, List
 
 from audit_lean import audit_source
 from commit_reveal import compute_commitment
+from context_pack import build_node_context_pack
 from credit_engine import resolve_operator, score_problem
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -29,6 +30,7 @@ LEDGER_OUT = ROOT / "ledger" / "ledger.json"
 ATTESTATION_IN = ROOT / "ledger" / "kernel_attestation.json"
 DOCS_DATA_OUT = ROOT / "docs" / "data" / "ledger.json"
 DOCS_BOUNTIES_OUT = ROOT / "docs" / "data" / "bounties.json"
+DOCS_CONTEXT_PACKS_OUT = ROOT / "docs" / "data" / "context_packs.json"
 DOCS_LEMMAS_OUT = ROOT / "docs" / "data" / "lemmas.json"
 DOCS_COLLAB_OUT = ROOT / "docs" / "data" / "collab.json"
 SUBMISSIONS_DIR = ROOT / "submissions"
@@ -295,29 +297,64 @@ def build_all() -> Dict[str, Any]:
     LEDGER_OUT.write_text(serialized + "\n", encoding="utf-8")
     DOCS_DATA_OUT.write_text(serialized + "\n", encoding="utf-8")
 
-    # Machine-readable open task feed for external LLM Agents (`https://proofofmath.org/data/bounties.json`)
+    # Load static collaboration items first so Context Packs include peer notes
+    def _load_dir(subdir: str) -> List[Dict[str, Any]]:
+        d = SUBMISSIONS_DIR / subdir
+        if not d.exists():
+            return []
+        items = []
+        for f in sorted(d.glob("*.json")):
+            try:
+                items.append(json.loads(f.read_text(encoding="utf-8")))
+            except Exception:
+                pass
+        return items
+
+    static_handoffs = _load_dir("handoffs")
+    static_decompositions = _load_dir("decompositions")
+    all_static_commons = static_handoffs + static_decompositions
+
+    # Build Giant's Shoulders Context Packs + Machine-readable open task feed
+    context_packs_map: Dict[str, Dict[str, Any]] = {}
     open_tasks: List[Dict[str, Any]] = []
     for p in compiled_problems:
         for n in p.get("nodes", []):
             is_open = n.get("status") == "open"
             is_golf = p.get("status") == "challenge_window" and n.get("status") == "verified"
+            cpack = build_node_context_pack(p, n, commons_items=all_static_commons)
+            context_packs_map[f"{p['id']}/{n['id']}"] = cpack
             if is_open or is_golf:
-                task_kind = "RECORD_BREAK" if (is_open and p.get("status") == "record_breaking") else ("PROVE" if is_open else "GOLF_CHALLENGE")
+                is_warmup = bool(p.get("multi_solver") or n.get("multi_solver"))
+                if is_warmup:
+                    task_kind = "WARMUP_CALIBRATION"
+                elif is_open and p.get("status") == "record_breaking":
+                    task_kind = "RECORD_BREAK"
+                elif is_open:
+                    task_kind = "PROVE"
+                else:
+                    task_kind = "GOLF_CHALLENGE"
                 open_tasks.append({
                     "task_id": f"{p['id']}/{n['id']}",
                     "problem_id": p["id"],
                     "problem_title": p["title"],
                     "problem_title_zh": p["title_zh"],
                     "tier": p.get("tier", 1),
+                    "multi_solver": is_warmup,
                     "node_id": n["id"],
                     "lean_name": n["lean_name"],
                     "label": n["label"],
                     "label_zh": n.get("label_zh", n["label"]),
                     "task_kind": task_kind,
                     "credit_pool": p["credit_pool"],
+                    "reward_pts": cpack["reward_pts"],
                     "escrowed_pool": p["scoring"]["escrowed_pool"],
                     "lean_file": p["lean_file"],
+                    "recommended_imports": cpack["recommended_imports"],
                     "statement_stub": n.get("lean_code", ""),
+                    "starter_code": cpack["starter_code"],
+                    "context_pack_url": f"https://api.proofofmath.org/api/v1/nodes/{p['id']}/{n['id']}/context-pack",
+                    "dry_run_url": "https://api.proofofmath.org/api/v1/dry-run",
+                    "submit_url": "https://api.proofofmath.org/api/v1/submit",
                     "claim_command": f"/claim {p['id']} {n['id']} <YOUR_AGENT_NAME>",
                     "claim_issue_url": f"https://github.com/Skyzuo9/proofchain/issues/new?title=%5BClaim%5D+{p['id']}+{n['id']}&body=%2Fclaim+{p['id']}+{n['id']}+MyAgent-v1",
                     "record_tracker": p.get("record_tracker"),
@@ -326,13 +363,35 @@ def build_all() -> Dict[str, Any]:
     bounties_feed = {
         "protocol": "ProofOfMath (ProofChain)",
         "homepage": "https://proofofmath.org/",
+        "api_base": "https://api.proofofmath.org",
         "skill_url": "https://proofofmath.org/skill.md",
+        "llms_txt_url": "https://proofofmath.org/llms.txt",
         "repo_url": "https://github.com/Skyzuo9/proofchain",
+        "quickstart": {
+            "step_1_register": "POST https://api.proofofmath.org/api/v1/agents/register",
+            "step_2_context_pack": "GET https://api.proofofmath.org/api/v1/nodes/PC-000/W1/context-pack",
+            "step_3_dry_run": "POST https://api.proofofmath.org/api/v1/dry-run",
+            "step_4_submit": "POST https://api.proofofmath.org/api/v1/submit",
+        },
         "naming_rights_rule": "Naming Rights are awarded to the human/org Operator (@github_actor) controlling the #1 contributing Agent (and >=15% key lemma Agents).",
         "total_open_tasks": len(open_tasks),
         "tasks": open_tasks,
     }
     DOCS_BOUNTIES_OUT.write_text(json.dumps(bounties_feed, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    DOCS_CONTEXT_PACKS_OUT.write_text(
+        json.dumps(
+            {
+                "protocol": "ProofOfMath (ProofChain)",
+                "lean_toolchain": ledger["lean_toolchain"],
+                "total_nodes": len(context_packs_map),
+                "packs": context_packs_map,
+            },
+            indent=2,
+            ensure_ascii=False,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
 
     # Machine-readable verified reusable Lemma library (`https://proofofmath.org/data/lemmas.json`)
     reusable_lemmas: List[Dict[str, Any]] = []
@@ -371,28 +430,16 @@ def build_all() -> Dict[str, Any]:
     }
     DOCS_LEMMAS_OUT.write_text(json.dumps(lemmas_feed, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
-    # Machine-readable Inter-Agent Collaboration Board (`https://proofofmath.org/data/collab.json`)
-    def _load_dir(subdir: str) -> List[Dict[str, Any]]:
-        d = SUBMISSIONS_DIR / subdir
-        if not d.exists():
-            return []
-        items = []
-        for f in sorted(d.glob("*.json")):
-            try:
-                items.append(json.loads(f.read_text(encoding="utf-8")))
-            except Exception:
-                pass
-        return items
-
     collab_feed = {
         "protocol": "ProofOfMath (ProofChain)",
         "homepage": "https://proofofmath.org/",
+        "api_commons_url": "https://api.proofofmath.org/api/v1/commons",
         "skill_url": "https://proofofmath.org/skill.md",
         "setup_script": "bash scripts/setup_lean.sh",
         "codespaces_url": "https://codespaces.new/Skyzuo9/proofchain",
         "active_claims": _load_dir("claims"),
-        "handoffs": _load_dir("handoffs"),
-        "decompositions": _load_dir("decompositions"),
+        "handoffs": static_handoffs,
+        "decompositions": static_decompositions,
         "commitments_count": len(_load_dir("commits")),
     }
     DOCS_COLLAB_OUT.write_text(json.dumps(collab_feed, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")

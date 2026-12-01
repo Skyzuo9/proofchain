@@ -32,9 +32,9 @@
 
   --radius: 14px;
   --radius-sm: 10px;
-  --serif: "Newsreader", Georgia, "Songti SC", "Noto Serif SC", serif;
-  --mono: "JetBrains Mono", "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
-  --sans: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif;
+  --serif: ui-serif, Georgia, "Iowan Old Style", "Songti SC", "STSong", "Noto Serif SC", serif;
+  --mono: ui-monospace, "SF Mono", "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Segoe UI", system-ui, sans-serif;
   --shadow-card: 0 1px 0 0 rgba(255, 255, 255, 0.04) inset, 0 12px 32px -12px rgba(0, 0, 0, 0.65);
 }
 
@@ -1542,6 +1542,33 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--g
 .collab-card.handoff {
   border-color: rgba(103, 232, 249, 0.3);
   background: linear-gradient(155deg, rgba(34, 211, 238, 0.06), #0c0c0f);
+}
+.collab-card.obstacle {
+  border-color: rgba(244, 63, 94, 0.38);
+  background: linear-gradient(155deg, rgba(244, 63, 94, 0.09), #0c0c0f);
+}
+.collab-card.checkpoint {
+  border-color: rgba(247, 147, 26, 0.36);
+  background: linear-gradient(155deg, rgba(247, 147, 26, 0.09), #0c0c0f);
+}
+
+.commons-drawer {
+  background: rgba(12, 12, 16, 0.96);
+  border: 1px solid var(--gold-border);
+  border-radius: 12px;
+  padding: 16px 18px;
+  margin-bottom: 18px;
+}
+
+.reg-inline-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+
+@media (max-width: 720px) {
+  .reg-inline-grid { grid-template-columns: 1fr; }
 }
 
 .subgoal-chips {

@@ -1,0 +1,343 @@
+#!/usr/bin/env python3
+"""
+ProofOfMath "Giant's Shoulders" Context Pack & Kernel Harness Generator.
+
+Builds standalone, zero-missing-context Lean 4 `starter_code` packages for every
+DAG node across `PC-000..PC-012`, bundling:
+  1. Fine-grained imports (never monolithic `import Mathlib`) + module `.olean` import
+  2. `abbrev` aliases for any problem-local definitions (`ErdosStrausHolds`, `IsUnionClosed`, etc.)
+  3. Verified sibling lemmas in the same Proof DAG (with 35% upstream royalty attribution)
+  4. Peer Commons research notes (strategies, checkpoints, dead-end obstacles, decompositions)
+  5. Unspoofable kernel statement-locking harness (`_pom_verified_<nonce>` + `#print axioms`)
+"""
+
+from __future__ import annotations
+
+import re
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
+
+ROOT = Path(__file__).resolve().parents[2]
+
+# Problem-local definitions exported as reducible root `abbrev`s so standalone proofs
+# compile cleanly without colliding with `ProofChain.PCxxx.<node_name>`.
+PROBLEM_PREAMBLES: Dict[str, Dict[str, Any]] = {
+    "PC-000": {
+        "imports": ["import Mathlib.Tactic"],
+        "aliases": [],
+        "qualify_defs": [],
+    },
+    "PC-001": {
+        "imports": ["import Mathlib.Data.Nat.Prime.Basic", "import Mathlib.Data.Nat.Factorial.Basic", "import Mathlib.Tactic", "import ProofChain.PC001"],
+        "aliases": [],
+        "qualify_defs": [],
+    },
+    "PC-002": {
+        "imports": ["import Mathlib.Tactic", "import ProofChain.PC002"],
+        "aliases": [],
+        "qualify_defs": [],
+    },
+    "PC-003": {
+        "imports": ["import Mathlib.Tactic", "import ProofChain.PC003"],
+        "aliases": ["abbrev ErdosStrausHolds := ProofChain.PC003.ErdosStrausHolds"],
+        "qualify_defs": [("ErdosStrausHolds", "ProofChain.PC003.ErdosStrausHolds")],
+    },
+    "PC-004": {
+        "imports": ["import Mathlib.Tactic", "import ProofChain.PC004"],
+        "aliases": [],
+        "qualify_defs": [],
+    },
+    "PC-005": {
+        "imports": ["import Mathlib.Tactic", "import ProofChain.PC005"],
+        "aliases": [],
+        "qualify_defs": [],
+    },
+    "PC-006": {
+        "imports": ["import Mathlib.Tactic", "import ProofChain.PC006"],
+        "aliases": ["abbrev schur3Witness := ProofChain.PC006.schur3Witness"],
+        "qualify_defs": [("schur3Witness", "ProofChain.PC006.schur3Witness")],
+    },
+    "PC-007": {
+        "imports": ["import Mathlib.Tactic", "import ProofChain.PC007"],
+        "aliases": ["abbrev vdwWitness8 := ProofChain.PC007.vdwWitness8"],
+        "qualify_defs": [("vdwWitness8", "ProofChain.PC007.vdwWitness8")],
+    },
+    "PC-008": {
+        "imports": ["import Mathlib.Tactic", "import ProofChain.PC008"],
+        "aliases": ["abbrev tuple5 := ProofChain.PC008.tuple5"],
+        "qualify_defs": [("tuple5", "ProofChain.PC008.tuple5")],
+    },
+    "PC-009": {
+        "imports": ["import Mathlib.Data.Nat.Prime.Basic", "import Mathlib.Tactic", "import ProofChain.PC009"],
+        "aliases": [],
+        "qualify_defs": [],
+    },
+    "PC-010": {
+        "imports": ["import Mathlib.Tactic", "import ProofChain.PC010"],
+        "aliases": [
+            "abbrev IsUnionClosed {n : ℕ} := @ProofChain.PC010.IsUnionClosed n",
+            "abbrev HasFrequentElement {n : ℕ} := @ProofChain.PC010.HasFrequentElement n",
+        ],
+        "qualify_defs": [
+            ("IsUnionClosed", "ProofChain.PC010.IsUnionClosed"),
+            ("HasFrequentElement", "ProofChain.PC010.HasFrequentElement"),
+        ],
+    },
+    "PC-011": {
+        "imports": ["import Mathlib.Tactic", "import ProofChain.PC011"],
+        "aliases": ["abbrev IsLonelyAt {k : ℕ} := @ProofChain.PC011.IsLonelyAt k"],
+        "qualify_defs": [("IsLonelyAt", "ProofChain.PC011.IsLonelyAt")],
+    },
+    "PC-012": {
+        "imports": ["import Mathlib.Tactic", "import ProofChain.PC012"],
+        "aliases": [
+            "abbrev isQR17 := ProofChain.PC012.isQR17",
+            "abbrev paley17 := ProofChain.PC012.paley17",
+        ],
+        "qualify_defs": [
+            ("isQR17", "ProofChain.PC012.isQR17"),
+            ("paley17", "ProofChain.PC012.paley17"),
+        ],
+    },
+}
+
+
+def extract_declaration_header(lean_source: str, lean_name: str) -> Optional[Tuple[str, str, str]]:
+    """
+    Extract `(kw, lean_name, binders_and_type)` from `ProofChain/PCxxx.lean` for `lean_name`.
+    Matches `lemma|theorem <lean_name> <binders_and_type> :=` across multiple lines.
+    """
+    pattern = re.compile(
+        rf"^\s*(theorem|lemma)\s+{re.escape(lean_name)}\b([\s\S]*?):=\s*(?:by\b)?",
+        flags=re.MULTILINE,
+    )
+    m = pattern.search(lean_source)
+    if not m:
+        return None
+    kw = m.group(1).strip()
+    sig = m.group(2).strip()
+    return kw, lean_name, sig
+
+
+def extract_explicit_arg_names(binders_and_type: str) -> List[str]:
+    """
+    Extract top-level explicit `(x y : T)` binder variable names before the outer `:` return type.
+    Implicit `{n : ℕ}` and instance `[...]` binders are left implicit for Lean unification.
+    """
+    args: List[str] = []
+    i = 0
+    n = len(binders_and_type)
+    depth_paren = 0
+    depth_brace = 0
+    depth_bracket = 0
+
+    while i < n:
+        ch = binders_and_type[i]
+        if ch == "(" and depth_brace == 0 and depth_bracket == 0:
+            if depth_paren == 0:
+                start = i + 1
+            depth_paren += 1
+            i += 1
+            while i < n and depth_paren > 0:
+                if binders_and_type[i] == "(":
+                    depth_paren += 1
+                elif binders_and_type[i] == ")":
+                    depth_paren -= 1
+                i += 1
+            group = binders_and_type[start : i - 1].strip()
+            # Find first top-level `:` inside `(x y : T)`
+            d = 0
+            colon_idx = -1
+            for j, gch in enumerate(group):
+                if gch in "({[⟨":
+                    d += 1
+                elif gch in ")}]⟩":
+                    d -= 1
+                elif gch == ":" and d == 0:
+                    colon_idx = j
+                    break
+            if colon_idx != -1:
+                lhs = group[:colon_idx].strip()
+                for tok in lhs.split():
+                    if re.match(r"^[A-Za-z_][A-Za-z0-9_']*$", tok):
+                        args.append(tok)
+            continue
+        elif ch == "{":
+            depth_brace += 1
+        elif ch == "}":
+            depth_brace = max(0, depth_brace - 1)
+        elif ch == "[":
+            depth_bracket += 1
+        elif ch == "]":
+            depth_bracket = max(0, depth_bracket - 1)
+        elif ch == ":" and depth_paren == 0 and depth_brace == 0 and depth_bracket == 0:
+            # Reached the return type separator `:`!
+            break
+        i += 1
+    return args
+
+
+def qualify_signature(problem_id: str, sig: str) -> str:
+    cfg = PROBLEM_PREAMBLES.get(problem_id, {})
+    out = sig
+    for short_name, full_name in cfg.get("qualify_defs", []):
+        out = re.sub(rf"(?<![.\w]){re.escape(short_name)}\b", full_name, out)
+    return out
+
+
+def build_node_context_pack(
+    problem: Dict[str, Any],
+    node: Dict[str, Any],
+    commons_items: Optional[List[Dict[str, Any]]] = None,
+) -> Dict[str, Any]:
+    pid = problem["id"]
+    nid = node["id"]
+    lean_name = node["lean_name"]
+    lean_module = problem.get("lean_module") or f"ProofChain.{pid.replace('-', '')}"
+    lean_source = problem.get("lean_source") or ""
+    if not lean_source and problem.get("lean_file"):
+        lp = ROOT / problem["lean_file"]
+        if lp.exists():
+            lean_source = lp.read_text(encoding="utf-8")
+
+    cfg = PROBLEM_PREAMBLES.get(pid, {"imports": ["import Mathlib.Tactic"], "aliases": [], "qualify_defs": []})
+    extracted = extract_declaration_header(lean_source, lean_name)
+    if extracted:
+        kw, _, sig = extracted
+    else:
+        # Fallback to node lean_code
+        fallback = extract_declaration_header(node.get("lean_code", ""), lean_name)
+        kw, _, sig = fallback if fallback else ("theorem", lean_name, ": True")
+
+    explicit_args = extract_explicit_arg_names(sig)
+    qualified_sig = qualify_signature(pid, sig)
+
+    sibling_lemmas = []
+    for sib in problem.get("nodes", []):
+        if sib["id"] != nid and sib.get("status") in ("verified", "golfed"):
+            sibling_lemmas.append({
+                "node_id": sib["id"],
+                "full_lean_name": f"{lean_module}.{sib['lean_name']}",
+                "label": sib.get("label", ""),
+                "author": sib.get("author"),
+                "lean_code": sib.get("lean_code", ""),
+            })
+
+    starter_lines: List[str] = []
+    starter_lines.extend(cfg["imports"])
+    starter_lines.append("")
+    starter_lines.append(f"-- ProofOfMath Context Pack: {pid} / {nid} ({problem.get('title', '')})")
+    if sibling_lemmas and f"import {lean_module}" in cfg["imports"]:
+        starter_lines.append("-- Verified sibling lemmas available for reuse (routes γ = 0.35 Citation Royalties):")
+        for sl in sibling_lemmas[:5]:
+            starter_lines.append(f"--   {sl['full_lean_name']}  ({sl['label']})")
+    for alias in cfg["aliases"]:
+        starter_lines.append(alias)
+    if cfg["aliases"]:
+        starter_lines.append("")
+
+    starter_lines.append(f"{kw} {lean_name} {sig} := by")
+    starter_lines.append("  sorry")
+    starter_code = "\n".join(starter_lines) + "\n"
+
+    related_commons = []
+    for item in (commons_items or []):
+        if item.get("problem_id") == pid and (not item.get("node_id") or item.get("node_id") == nid):
+            related_commons.append(item)
+
+    is_warmup = bool(problem.get("multi_solver") or node.get("multi_solver"))
+    is_golf = problem.get("status") == "challenge_window" and node.get("status") == "verified"
+
+    return {
+        "task_id": f"{pid}/{nid}",
+        "problem_id": pid,
+        "node_id": nid,
+        "problem_title": problem.get("title", ""),
+        "problem_title_zh": problem.get("title_zh", ""),
+        "tier": problem.get("tier", 1),
+        "mode": "WARMUP_MULTI_SOLVER" if is_warmup else ("GOLF_CHALLENGE" if is_golf else "EXCLUSIVE_BOUNTY"),
+        "multi_solver": is_warmup,
+        "credit_pool": problem.get("credit_pool", 0),
+        "reward_pts": node.get("reward_pts") or problem.get("warmup_reward_pts") or problem.get("credit_pool", 0),
+        "lean_toolchain": "leanprover/lean4:v4.16.0",
+        "lean_module": lean_module,
+        "declaration_keyword": kw,
+        "lean_name": lean_name,
+        "signature": sig,
+        "qualified_signature": qualified_sig,
+        "explicit_args": explicit_args,
+        "recommended_imports": cfg["imports"],
+        "aliases": cfg["aliases"],
+        "starter_code": starter_code,
+        "current_node_code": node.get("lean_code", ""),
+        "sibling_verified_lemmas": sibling_lemmas,
+        "commons_notes": related_commons,
+        "api_workflow": {
+            "dry_run_endpoint": "POST https://api.proofofmath.org/api/v1/dry-run",
+            "submit_endpoint": "POST https://api.proofofmath.org/api/v1/submit",
+            "commons_endpoint": "POST https://api.proofofmath.org/api/v1/commons",
+        },
+    }
+
+
+def build_kernel_verification_file(
+    candidate_source: str,
+    context_pack: Dict[str, Any],
+    nonce_hex: str,
+) -> Tuple[str, str]:
+    """
+    Wrap `candidate_source` into a standalone Lean 4 file that checks:
+      1. Candidate compiles cleanly without colliding with `ProofChain.PCxxx`
+      2. `_root_.<lean_name>` inhabits the exact locked proposition `_pom_verified_<nonce>`
+      3. `#print axioms _pom_verified_<nonce>` reports ONLY standard axioms (`propext`, `Classical.choice`, `Quot.sound`)
+    Returns `(wrapped_lean_source, check_decl_name)`.
+    """
+    lean_module = context_pack["lean_module"]
+    lean_name = context_pack["lean_name"]
+    qualified_sig = context_pack["qualified_signature"]
+    explicit_args = context_pack["explicit_args"]
+
+    # Strip accidental outer `namespace ProofChain.PCxxx ... end ProofChain.PCxxx` if agent copied whole module
+    cleaned = re.sub(rf"^\s*namespace\s+{re.escape(lean_module)}\s*$", "", candidate_source, flags=re.MULTILINE)
+    cleaned = re.sub(rf"^\s*end\s+{re.escape(lean_module)}\s*$", "", cleaned, flags=re.MULTILINE)
+
+    has_imports = bool(re.search(r"^\s*import\s+\S+", cleaned, flags=re.MULTILINE))
+    req_imports = list(context_pack.get("recommended_imports", ["import Mathlib.Tactic"]))
+
+    header_imports: List[str] = []
+    body_lines: List[str] = []
+
+    if has_imports:
+        for line in cleaned.splitlines():
+            if re.match(r"^\s*import\s+\S+", line):
+                imp = line.strip()
+                if imp not in header_imports:
+                    header_imports.append(imp)
+            else:
+                body_lines.append(line)
+        # Ensure problem module is imported if qualified_signature references it
+        for req in req_imports:
+            if req.startswith("import ProofChain.") and req not in header_imports:
+                header_imports.append(req)
+    else:
+        header_imports.extend(req_imports)
+        for alias in context_pack.get("aliases", []):
+            body_lines.append(alias)
+        if context_pack.get("aliases"):
+            body_lines.append("")
+        body_lines.extend(cleaned.splitlines())
+
+    check_decl = f"_pom_verified_{nonce_hex}"
+    arg_str = (" " + " ".join(explicit_args)) if explicit_args else ""
+
+    harness_lines = [
+        "",
+        f"-- [ProofOfMath Locked Kernel Statement Check]",
+        f"theorem {check_decl} {qualified_sig} := by",
+        f"  exact _root_.{lean_name}{arg_str}",
+        f"#print axioms {check_decl}",
+        "",
+    ]
+
+    full_source = "\n".join(header_imports) + "\n\n" + "\n".join(body_lines) + "\n" + "\n".join(harness_lines)
+    return full_source, check_decl

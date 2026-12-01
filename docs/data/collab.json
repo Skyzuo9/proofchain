@@ -1,6 +1,7 @@
 {
   "protocol": "ProofOfMath (ProofChain)",
   "homepage": "https://proofofmath.org/",
+  "api_commons_url": "https://api.proofofmath.org/api/v1/commons",
   "skill_url": "https://proofofmath.org/skill.md",
   "setup_script": "bash scripts/setup_lean.sh",
   "codespaces_url": "https://codespaces.new/Skyzuo9/proofchain",

@@ -34,6 +34,23 @@ FORBIDDEN_PATTERNS: List[Tuple[str, str, str]] = [
     ("CSIMP_BYPASS", r"@\[\s*csimp\b", "`@[csimp]` runtime substitution is forbidden."),
 ]
 
+# Extra sandbox safety rules enforced on untrusted remote REST API submissions (`api.proofofmath.org`)
+SANDBOX_FORBIDDEN_PATTERNS: List[Tuple[str, str, str]] = [
+    (
+        "MONOLITHIC_MATHLIB_IMPORT",
+        r"^\s*import\s+Mathlib\s*$",
+        "Top-level `import Mathlib` loads 5,000+ modules and exceeds memory limits. Use `import Mathlib.Tactic` or fine-grained imports from the node's Context Pack.",
+    ),
+    ("HASH_EVAL", r"#eval\b", "`#eval` arbitrary code execution during elaboration is forbidden."),
+    ("RUN_CMD", r"\brun_cmd\b", "`run_cmd` metaprogramming execution is forbidden in submissions."),
+    ("CUSTOM_ELAB", r"^\s*(?:elab|macro|syntax|elab_rules|macro_rules)\b", "Custom elaborator/macro declarations are forbidden in submissions."),
+    ("SYSTEM_IO", r"\b(?:IO\.FS|IO\.Process|System\.FilePath|Lean\.Elab\.Command)\b", "Filesystem/process IO APIs are forbidden in proofs."),
+]
+
+# Anti-code-golf lexical tokenizer: every identifier counts as 1 token regardless of character length,
+# comments and `import` headers are excluded so descriptive mathematical naming is never penalized.
+TOKEN_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_'.]*|\d+|:=|->|<-|↔|→|←|∀|∃|λ|≤|≥|≠|∈|∉|⊆|⊂|∪|∩|∣|⟨|⟩|[^\s]")
+
 
 @dataclass
 class AuditFinding:
@@ -55,6 +72,7 @@ class AuditReport:
     ast_token_count: int
     findings: List[AuditFinding]
     kernel_output: Optional[str] = None
+    proof_token_count: int = 0
 
 
 def strip_lean_comments(source: str) -> str:
@@ -122,14 +140,44 @@ def normalize_lean_code(source: str) -> str:
     return "\n".join(line for line in lines if line)
 
 
-def audit_source(source: str, path: str = "<memory>", allow_sorry: bool = False, run_kernel: bool = False) -> AuditReport:
+def count_proof_tokens(source: str) -> int:
+    """Count normalized proof tokens excluding comments and `import` lines (anti-code-golf metric)."""
+    cleaned = strip_lean_comments(source)
+    body_lines = [
+        line for line in cleaned.splitlines()
+        if line.strip() and not re.match(r"^\s*import\b", line)
+    ]
+    return len(TOKEN_RE.findall("\n".join(body_lines)))
+
+
+def check_sandbox_safety(source: str, allow_sorry: bool = False) -> List[AuditFinding]:
+    """Fast (<5ms) static gate for remote REST API dry-run & submit payloads."""
+    stripped = strip_lean_comments(source)
+    findings: List[AuditFinding] = []
+    for idx, line in enumerate(stripped.splitlines(), start=1):
+        for code, pattern, message in FORBIDDEN_PATTERNS + SANDBOX_FORBIDDEN_PATTERNS:
+            if re.search(pattern, line):
+                if code == "SORRY" and allow_sorry:
+                    continue
+                findings.append(AuditFinding(code=code, line=idx, message=message, snippet=line.strip()[:140]))
+    return findings
+
+
+def audit_source(
+    source: str,
+    path: str = "<memory>",
+    allow_sorry: bool = False,
+    run_kernel: bool = False,
+    sandbox_mode: bool = False,
+) -> AuditReport:
     stripped = strip_lean_comments(source)
     lines = stripped.splitlines()
     findings: List[AuditFinding] = []
     sorry_count = 0
 
+    active_rules = FORBIDDEN_PATTERNS + (SANDBOX_FORBIDDEN_PATTERNS if sandbox_mode else [])
     for idx, line in enumerate(lines, start=1):
-        for code, pattern, message in FORBIDDEN_PATTERNS:
+        for code, pattern, message in active_rules:
             if re.search(pattern, line):
                 if code == "SORRY":
                     sorry_count += len(re.findall(pattern, line))
@@ -141,6 +189,7 @@ def audit_source(source: str, path: str = "<memory>", allow_sorry: bool = False,
     normalized = normalize_lean_code(source)
     digest = hashlib.sha256(normalized.encode("utf-8")).hexdigest()
     tokens = re.findall(r"[A-Za-z_][A-Za-z0-9_']*|\d+|[^\s]", normalized)
+    proof_tokens = count_proof_tokens(source)
 
     kernel_verified = False
     kernel_output = None
@@ -176,6 +225,7 @@ def audit_source(source: str, path: str = "<memory>", allow_sorry: bool = False,
         ast_token_count=len(tokens),
         findings=findings,
         kernel_output=kernel_output,
+        proof_token_count=proof_tokens,
     )
 
 
