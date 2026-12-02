@@ -858,7 +858,7 @@ function renderMempoolStrip() {
     const lead = prob?.scoring?.naming_rights?.lead;
     const op = lead?.operator || "@operator";
     const pool = prob ? prob.credit_pool : 1000;
-    const tier = prob ? `T${prob.tier || 1}` : "T1";
+    const tier = prob ? `T${prob.tier ?? 1}` : "T1";
     return `
       <button class="mp-card confirmed" data-pid="${b.problem_id}">
         <div class="mp-card-top">
@@ -935,7 +935,7 @@ function renderProblemList() {
   const filtered = stateLedger.problems.filter(p => {
     if (tierFilter === "all") return true;
     if (tierFilter === "record") return p.status === "record_breaking";
-    return String(p.tier || 1) === String(tierFilter);
+    return String(p.tier ?? 1) === String(tierFilter);
   });
   document.getElementById("problem-count").textContent = `${filtered.length}/${stateLedger.problems.length}`;
   const container = document.getElementById("problem-list");
@@ -946,7 +946,7 @@ function renderProblemList() {
     return `
       <button class="problem-item ${isActive}" data-pid="${p.id}">
         <div class="problem-item-top">
-          <span class="problem-id">${p.id} <span class="pill-muted" style="font-size:9.5px;padding:1px 5px">T${p.tier || 1}</span></span>
+          <span class="problem-id">${p.id} <span class="pill-muted" style="font-size:9.5px;padding:1px 5px">T${p.tier ?? 1}</span></span>
           ${statusPill(p.status)}
         </div>
         <div class="problem-title">${escapeHtml(title)}</div>
@@ -1043,7 +1043,7 @@ function renderProblemBanner(prob) {
       <div>
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
           <span class="mono" style="color:var(--cyan);font-weight:700">${prob.id}</span>
-          <span class="pill-muted">Tier ${prob.tier || 1}</span>
+          <span class="pill-muted">Tier ${prob.tier ?? 1}</span>
           <span class="pill-muted">${escapeHtml(cat)}</span>
           ${statusPill(prob.status)}
         </div>
