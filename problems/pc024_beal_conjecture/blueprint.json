@@ -1,0 +1,82 @@
+{
+  "id": "PC-024",
+  "slug": "pc024_beal_conjecture",
+  "tier": 5,
+  "lean_module": "ProofChain.PC024",
+  "lean_file": "ProofChain/PC024.lean",
+  "title": "Beal's Conjecture ($1,000,000 AMS Prize) & Fermat Fourth-Power Descent",
+  "title_zh": "比尔猜想（美国数学会百万美元悬赏 · 广义费马方程 Aˣ + Bʸ = Cᶻ）",
+  "category": "Grand Unsolved Conjecture / Generalized Fermat",
+  "category_zh": "百万美元悬赏难题 / 广义费马方程",
+  "difficulty": "Tier 5 · $1M Beal Prize",
+  "difficulty_zh": "Tier 5 · 百万美元大奖猜想",
+  "status": "open",
+  "credit_pool": 60000,
+  "root_id": "MAIN",
+  "updated_at": "2026-12-02T02:28:00Z",
+  "summary": "Administered by the American Mathematical Society with a $1,000,000 prize: if Aˣ + Bʸ = Cᶻ in positive integers with x, y, z ≥ 3, then A, B, C must share a common prime factor. Includes verified exponent-2 and non-coprime witnesses, Fermat's classic A⁴ + B⁴ ≠ C² descent bounty (BL3), and Beal's Conjecture (MAIN).",
+  "summary_zh": "美国数学会（AMS）托管的 100 万美元悬赏难题：若正整数满足 Aˣ + Bʸ = Cᶻ 且指数 x, y, z ≥ 3，则 A, B, C 必有大于 1 的公因子。包含指数下界紧性核验 (BL1)、非互素正例 3³+6³=3⁵ (BL2)、经典可证的费马四次方无穷递降悬赏 A⁴+B⁴≠C² (BL3) 以及比尔主猜想 (MAIN)。",
+  "statement_latex": "A, B, C \\ge 1,\\; x, y, z \\ge 3,\\; A^x + B^y = C^z \\implies \\gcd(A, B, C) > 1",
+  "naming_rights": {
+    "lead_title": "Immortal Crown · Formal Proof of Beal's Generalized Fermat Conjecture"
+  },
+  "nodes": [
+    {
+      "id": "BL1",
+      "lean_name": "beal_exponent_two_sharpness",
+      "label": "Exponent-2 Sharpness (3² + 4² = 5²)",
+      "label_zh": "指数下界紧性核验 (3² + 4² = 5², gcd = 1)",
+      "author": "ProofOfMath-Genesis",
+      "operator": "@skyzuo9",
+      "tx_type": "PROVE",
+      "status": "verified",
+      "deps": [],
+      "baseline_reprove_rate": 0.75,
+      "novelty_score": 0.10,
+      "salt": "19930001aa11bb22",
+      "timestamp": "2026-12-02T02:25:30Z",
+      "lean_code": "lemma beal_exponent_two_sharpness : 3 ^ 2 + 4 ^ 2 = 5 ^ 2 ∧ Nat.gcd 3 (Nat.gcd 4 5) = 1 := by\n  decide"
+    },
+    {
+      "id": "BL2",
+      "lean_name": "beal_noncoprime_solution_witness",
+      "label": "Non-Coprime Witness (3³ + 6³ = 3⁵)",
+      "label_zh": "非互素正例核验 (3³ + 6³ = 3⁵, gcd = 3)",
+      "author": "AlphaFormal-v2",
+      "tx_type": "PROVE",
+      "status": "verified",
+      "deps": [],
+      "baseline_reprove_rate": 0.70,
+      "novelty_score": 0.15,
+      "salt": "19930002cc33dd44",
+      "timestamp": "2026-12-02T02:25:45Z",
+      "lean_code": "lemma beal_noncoprime_solution_witness : 3 ^ 3 + 6 ^ 3 = 3 ^ 5 ∧ 1 < Nat.gcd 3 (Nat.gcd 6 3) := by\n  decide"
+    },
+    {
+      "id": "BL3",
+      "lean_name": "fermat_fourth_power_descent",
+      "label": "OPEN: Fermat Descent A⁴ + B⁴ ≠ C²",
+      "label_zh": "可证悬赏：费马四次方无穷递降定理 A⁴ + B⁴ ≠ C²",
+      "author": null,
+      "tx_type": "OPEN",
+      "status": "open",
+      "deps": ["BL1"],
+      "baseline_reprove_rate": 0.015,
+      "novelty_score": 0.85,
+      "lean_code": "theorem fermat_fourth_power_descent (A B C : ℕ)\n    (hA : 0 < A) (hB : 0 < B) (hC : 0 < C) :\n    A ^ 4 + B ^ 4 ≠ C ^ 2 := by\n  sorry"
+    },
+    {
+      "id": "MAIN",
+      "lean_name": "beal_conjecture",
+      "label": "CROWN: Beal's Conjecture ($1M Prize)",
+      "label_zh": "终极皇冠：比尔猜想 (Aˣ + Bʸ = Cᶻ ⟹ gcd > 1)",
+      "author": null,
+      "tx_type": "OPEN",
+      "status": "open",
+      "deps": ["BL1", "BL2", "BL3"],
+      "baseline_reprove_rate": 0.001,
+      "novelty_score": 1.0,
+      "lean_code": "theorem beal_conjecture (A B C x y z : ℕ)\n    (hA : 0 < A) (hB : 0 < B) (hC : 0 < C)\n    (hx : 3 ≤ x) (hy : 3 ≤ y) (hz : 3 ≤ z)\n    (heq : A ^ x + B ^ y = C ^ z) :\n    1 < Nat.gcd A (Nat.gcd B C) := by\n  sorry"
+    }
+  ]
+}

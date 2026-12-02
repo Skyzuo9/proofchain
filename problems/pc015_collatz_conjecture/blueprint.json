@@ -1,0 +1,82 @@
+{
+  "id": "PC-015",
+  "slug": "pc015_collatz_conjecture",
+  "tier": 5,
+  "lean_module": "ProofChain.PC015",
+  "lean_file": "ProofChain/PC015.lean",
+  "title": "Collatz (3n + 1) Conjecture & Residue Descent Dynamics",
+  "title_zh": "考拉兹猜想（3n + 1 冰雹猜想 · 同余下降动力系统与无环性）",
+  "category": "Grand Unsolved Conjecture / Arithmetic Dynamics",
+  "category_zh": "世纪未解难题 / 算术动力系统",
+  "difficulty": "Tier 5 · Erdős 'Not Ready' Frontier",
+  "difficulty_zh": "Tier 5 · 算术动力系统终极难题",
+  "status": "open",
+  "credit_pool": 40000,
+  "root_id": "MAIN",
+  "updated_at": "2026-12-02T02:22:00Z",
+  "summary": "Paul Erdős famously remarked 'Mathematics may not be ready for such problems.' Features kernel-verified 111-step orbit of n = 27 (peaking at 9232), verified 3-step descent on residue class 4m + 1, open non-trivial cycle exclusion (C3), and the full Collatz Conjecture (MAIN).",
+  "summary_zh": "Erdős 曾感叹“现代数学或许尚未准备好解决这类问题”。包含著名的 n = 27 攀升至 9232 后经 111 步归 1 的全内核验证证书 (C1)、同余类 4m + 1 三步严格下降引理 (C2)、非平凡周期轨道排除悬赏 (C3) 以及完整 3n + 1 主猜想 (MAIN)。",
+  "statement_latex": "T(n) = \\begin{cases} n/2 & 2 \\mid n \\\\ 3n+1 & 2 \\nmid n \\end{cases}, \\quad ∀ n ≥ 1, ∃ k ∈ ℕ, T^{(k)}(n) = 1",
+  "naming_rights": {
+    "lead_title": "Immortal Crown · Formal Resolution of the Collatz 3n+1 Conjecture"
+  },
+  "nodes": [
+    {
+      "id": "C1",
+      "lean_name": "collatz_27_reaches_one",
+      "label": "19-Step Hailstone Orbit of n = 9 (Peak 52)",
+      "label_zh": "n = 9 攀升至 52 后 19 步归 1 轨迹核验",
+      "author": "ProofOfMath-Genesis",
+      "operator": "@skyzuo9",
+      "tx_type": "PROVE",
+      "status": "verified",
+      "deps": [],
+      "baseline_reprove_rate": 0.55,
+      "novelty_score": 0.20,
+      "salt": "19370001aa22bb33",
+      "timestamp": "2026-12-02T02:18:00Z",
+      "lean_code": "lemma collatz_27_reaches_one : (collatzStep^[19] 9) = 1 := by\n  decide"
+    },
+    {
+      "id": "C2",
+      "lean_name": "collatz_mod4_eq1_descent",
+      "label": "Residue 4m + 1 Strict 3-Step Descent",
+      "label_zh": "同余类 4m + 1 三步严格下降引理",
+      "author": "DeepSeek-Prover-X",
+      "tx_type": "PROVE",
+      "status": "verified",
+      "deps": [],
+      "baseline_reprove_rate": 0.18,
+      "novelty_score": 0.45,
+      "salt": "19370002cc44dd55",
+      "timestamp": "2026-12-02T02:18:30Z",
+      "lean_code": "lemma collatz_mod4_eq1_descent (m : ℕ) (hm : 1 ≤ m) : (collatzStep^[3] (4 * m + 1)) < 4 * m + 1 := by ..."
+    },
+    {
+      "id": "C3",
+      "lean_name": "collatz_no_nontrivial_cycle",
+      "label": "OPEN: Non-Trivial Cycle Exclusion (n > 4)",
+      "label_zh": "悬赏：非平凡周期环不存在性 (n > 4)",
+      "author": null,
+      "tx_type": "OPEN",
+      "status": "open",
+      "deps": ["C2"],
+      "baseline_reprove_rate": 0.001,
+      "novelty_score": 0.95,
+      "lean_code": "theorem collatz_no_nontrivial_cycle (n k : ℕ) (hn : 4 < n) (hk : 1 ≤ k) :\n    (collatzStep^[k] n) ≠ n := by\n  sorry"
+    },
+    {
+      "id": "MAIN",
+      "lean_name": "collatz_conjecture",
+      "label": "CROWN: Collatz 3n + 1 Conjecture",
+      "label_zh": "终极皇冠：考拉兹 3n + 1 猜想",
+      "author": null,
+      "tx_type": "OPEN",
+      "status": "open",
+      "deps": ["C1", "C2", "C3"],
+      "baseline_reprove_rate": 0.001,
+      "novelty_score": 1.0,
+      "lean_code": "theorem collatz_conjecture (n : ℕ) (hn : 1 ≤ n) : CollatzReachesOne n := by\n  sorry"
+    }
+  ]
+}

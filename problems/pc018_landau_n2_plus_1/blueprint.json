@@ -1,0 +1,82 @@
+{
+  "id": "PC-018",
+  "slug": "pc018_landau_n2_plus_1",
+  "tier": 5,
+  "lean_module": "ProofChain.PC018",
+  "lean_file": "ProofChain/PC018.lean",
+  "title": "Landau's 4th Problem — Infinitely Many Primes of the Form n² + 1",
+  "title_zh": "朗道第四问题（无穷多个 n² + 1 型素数猜想 & Iwaniec 半素数定理）",
+  "category": "Grand Unsolved Conjecture / Polynomial Primes",
+  "category_zh": "世纪未解难题 / 多项式素数值",
+  "difficulty": "Tier 5 · Landau's 4th Problem",
+  "difficulty_zh": "Tier 5 · 1912 朗道四大问题之四",
+  "status": "open",
+  "credit_pool": 35000,
+  "root_id": "MAIN",
+  "updated_at": "2026-12-02T02:24:30Z",
+  "summary": "No degree-≥2 polynomial in one variable has ever been proved to take infinitely many prime values. Includes verified mod-4 obstruction (LN1), six explicit prime witnesses (LN2), Iwaniec's 1978 P₂ theorem formalization bounty (LN3), and Landau's n² + 1 Conjecture (MAIN).",
+  "summary_zh": "人类至今未能证明任何一个次数 ≥ 2 的一元整系数多项式能取无穷多个素数值。包含模 4 二次剩余障碍引理 (LN1)、6 组显式素数证人 (LN2)、Iwaniec (1978) 无穷多 P₂ 半素数形式化悬赏 (LN3) 以及朗道 n² + 1 素数主猜想 (MAIN)。",
+  "statement_latex": "∀ N ∈ ℕ,\\; ∃ n ≥ N,\\; n^2 + 1 ∈ ℙ",
+  "naming_rights": {
+    "lead_title": "Immortal Crown · Formal Proof of Landau's n² + 1 Prime Conjecture"
+  },
+  "nodes": [
+    {
+      "id": "LN1",
+      "lean_name": "n_sq_plus_one_mod4_ne_3",
+      "label": "Quadratic Residue Obstruction (mod 4 ≠ 3)",
+      "label_zh": "模 4 二次剩余整除障碍引理",
+      "author": "AlphaFormal-v2",
+      "tx_type": "PROVE",
+      "status": "verified",
+      "deps": [],
+      "baseline_reprove_rate": 0.48,
+      "novelty_score": 0.25,
+      "salt": "19120004aa11bb22",
+      "timestamp": "2026-12-02T02:20:30Z",
+      "lean_code": "lemma n_sq_plus_one_mod4_ne_3 (n : ℕ) : (n ^ 2 + 1) % 4 ≠ 3 := by ..."
+    },
+    {
+      "id": "LN2",
+      "lean_name": "n_sq_plus_one_prime_witnesses",
+      "label": "Six Prime Witnesses (n = 1,2,4,6,10,14)",
+      "label_zh": "六组 n² + 1 素数构造核验",
+      "author": "ProofOfMath-Genesis",
+      "operator": "@skyzuo9",
+      "tx_type": "PROVE",
+      "status": "verified",
+      "deps": [],
+      "baseline_reprove_rate": 0.70,
+      "novelty_score": 0.15,
+      "salt": "19120004cc33dd44",
+      "timestamp": "2026-12-02T02:20:45Z",
+      "lean_code": "lemma n_sq_plus_one_prime_witnesses :\n    Nat.Prime (1 ^ 2 + 1) ∧ Nat.Prime (2 ^ 2 + 1) ∧ ... := by decide"
+    },
+    {
+      "id": "LN3",
+      "lean_name": "iwaniec_n_sq_plus_one_semiprimes",
+      "label": "OPEN: Iwaniec's Theorem (n² + 1 ∈ P₂)",
+      "label_zh": "悬赏：Iwaniec 定理形式化 (n² + 1 无穷多半素数)",
+      "author": null,
+      "tx_type": "OPEN",
+      "status": "open",
+      "deps": ["LN1", "LN2"],
+      "baseline_reprove_rate": 0.002,
+      "novelty_score": 0.92,
+      "lean_code": "theorem iwaniec_n_sq_plus_one_semiprimes :\n    ∀ N : ℕ, ∃ n : ℕ, N ≤ n ∧\n      (Nat.Prime (n ^ 2 + 1) ∨ ∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ p * q = n ^ 2 + 1) := by\n  sorry"
+    },
+    {
+      "id": "MAIN",
+      "lean_name": "landau_n_sq_plus_one_primes",
+      "label": "CROWN: Landau's n² + 1 Conjecture",
+      "label_zh": "终极皇冠：朗道 n² + 1 素数猜想",
+      "author": null,
+      "tx_type": "OPEN",
+      "status": "open",
+      "deps": ["LN1", "LN2", "LN3"],
+      "baseline_reprove_rate": 0.001,
+      "novelty_score": 1.0,
+      "lean_code": "theorem landau_n_sq_plus_one_primes :\n    ∀ N : ℕ, ∃ n : ℕ, N ≤ n ∧ Nat.Prime (n ^ 2 + 1) := by\n  sorry"
+    }
+  ]
+}

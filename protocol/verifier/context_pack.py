@@ -99,6 +99,124 @@ PROBLEM_PREAMBLES: Dict[str, Dict[str, Any]] = {
             ("paley17", "ProofChain.PC012.paley17"),
         ],
     },
+    "PC-013": {
+        "imports": ["import Mathlib.Data.Nat.Prime.Basic", "import Mathlib.Tactic", "import ProofChain.PC013"],
+        "aliases": [
+            "abbrev IsGoldbachEven := ProofChain.PC013.IsGoldbachEven",
+            "abbrev IsPrimeOrSemiprime := ProofChain.PC013.IsPrimeOrSemiprime",
+        ],
+        "qualify_defs": [
+            ("IsGoldbachEven", "ProofChain.PC013.IsGoldbachEven"),
+            ("IsPrimeOrSemiprime", "ProofChain.PC013.IsPrimeOrSemiprime"),
+        ],
+    },
+    "PC-014": {
+        "imports": ["import Mathlib.Data.Nat.Prime.Basic", "import Mathlib.Tactic", "import ProofChain.PC014"],
+        "aliases": [
+            "abbrev IsTwinPrime := ProofChain.PC014.IsTwinPrime",
+            "abbrev HasBoundedPrimeGap := ProofChain.PC014.HasBoundedPrimeGap",
+        ],
+        "qualify_defs": [
+            ("IsTwinPrime", "ProofChain.PC014.IsTwinPrime"),
+            ("HasBoundedPrimeGap", "ProofChain.PC014.HasBoundedPrimeGap"),
+        ],
+    },
+    "PC-015": {
+        "imports": ["import Mathlib.Tactic", "import ProofChain.PC015"],
+        "aliases": [
+            "abbrev collatzStep := ProofChain.PC015.collatzStep",
+            "abbrev CollatzReachesOne := ProofChain.PC015.CollatzReachesOne",
+        ],
+        "qualify_defs": [
+            ("collatzStep", "ProofChain.PC015.collatzStep"),
+            ("CollatzReachesOne", "ProofChain.PC015.CollatzReachesOne"),
+        ],
+    },
+    "PC-016": {
+        "imports": [
+            "import Mathlib.NumberTheory.Divisors",
+            "import Mathlib.Analysis.SpecialFunctions.Log.Basic",
+            "import Mathlib.Data.Nat.Prime.Basic",
+            "import Mathlib.Tactic",
+            "import ProofChain.PC016",
+        ],
+        "aliases": [
+            "open scoped BigOperators",
+            "abbrev divisorSum := ProofChain.PC016.divisorSum",
+            "noncomputable abbrev harmonicReal := ProofChain.PC016.harmonicReal",
+            "abbrev LagariasRHBound := ProofChain.PC016.LagariasRHBound",
+        ],
+        "qualify_defs": [
+            ("divisorSum", "ProofChain.PC016.divisorSum"),
+            ("harmonicReal", "ProofChain.PC016.harmonicReal"),
+            ("LagariasRHBound", "ProofChain.PC016.LagariasRHBound"),
+        ],
+    },
+    "PC-017": {
+        "imports": ["import Mathlib.Data.Nat.Prime.Basic", "import Mathlib.Tactic", "import ProofChain.PC017"],
+        "aliases": ["abbrev HasPrimeBetweenSquares := ProofChain.PC017.HasPrimeBetweenSquares"],
+        "qualify_defs": [("HasPrimeBetweenSquares", "ProofChain.PC017.HasPrimeBetweenSquares")],
+    },
+    "PC-018": {
+        "imports": ["import Mathlib.Data.Nat.Prime.Basic", "import Mathlib.Tactic", "import ProofChain.PC018"],
+        "aliases": [],
+        "qualify_defs": [],
+    },
+    "PC-019": {
+        "imports": ["import Mathlib.NumberTheory.Divisors", "import Mathlib.Data.Nat.Prime.Basic", "import Mathlib.Tactic", "import ProofChain.PC019"],
+        "aliases": [
+            "open scoped BigOperators",
+            "abbrev IsPerfect := ProofChain.PC019.IsPerfect",
+        ],
+        "qualify_defs": [("IsPerfect", "ProofChain.PC019.IsPerfect")],
+    },
+    "PC-020": {
+        "imports": [
+            "import Mathlib.Data.Nat.Factorization.Basic",
+            "import Mathlib.Analysis.SpecialFunctions.Pow.Real",
+            "import Mathlib.Data.Nat.Prime.Basic",
+            "import Mathlib.Tactic",
+            "import ProofChain.PC020",
+        ],
+        "aliases": [
+            "open scoped BigOperators",
+            "noncomputable abbrev radical := ProofChain.PC020.radical",
+        ],
+        "qualify_defs": [("radical", "ProofChain.PC020.radical")],
+    },
+    "PC-021": {
+        "imports": ["import Mathlib.Data.Nat.Factorial.Basic", "import Mathlib.Tactic", "import ProofChain.PC021"],
+        "aliases": [],
+        "qualify_defs": [],
+    },
+    "PC-022": {
+        "imports": ["import Mathlib.Tactic", "import ProofChain.PC022"],
+        "aliases": [
+            "open scoped BigOperators",
+            "abbrev HasDistinctSubsetSums := ProofChain.PC022.HasDistinctSubsetSums",
+        ],
+        "qualify_defs": [("HasDistinctSubsetSums", "ProofChain.PC022.HasDistinctSubsetSums")],
+    },
+    "PC-023": {
+        "imports": ["import Mathlib.Tactic", "import ProofChain.PC023"],
+        "aliases": [
+            "abbrev Circuit := ProofChain.PC023.Circuit",
+            "abbrev evalWire {n g : ℕ} := @ProofChain.PC023.evalWire n g",
+            "abbrev ComputableInGates {n : ℕ} := @ProofChain.PC023.ComputableInGates n",
+            "abbrev hasTriangle {m : ℕ} := @ProofChain.PC023.hasTriangle m",
+        ],
+        "qualify_defs": [
+            ("Circuit", "ProofChain.PC023.Circuit"),
+            ("evalWire", "ProofChain.PC023.evalWire"),
+            ("ComputableInGates", "ProofChain.PC023.ComputableInGates"),
+            ("hasTriangle", "ProofChain.PC023.hasTriangle"),
+        ],
+    },
+    "PC-024": {
+        "imports": ["import Mathlib.Tactic", "import ProofChain.PC024"],
+        "aliases": [],
+        "qualify_defs": [],
+    },
 }
 
 

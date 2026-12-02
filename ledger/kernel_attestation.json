@@ -5,7 +5,7 @@
     "Quot.sound",
     "propext"
   ],
-  "verified_at": "2026-12-01T16:43:39Z",
+  "verified_at": "2026-12-02T02:39:59Z",
   "all_passed": true,
   "problems": [
     {
@@ -472,6 +472,338 @@
           "axioms": [
             "propext",
             "Quot.sound"
+          ],
+          "forbidden_axioms": [],
+          "passed": true
+        }
+      ],
+      "errors": []
+    },
+    {
+      "problem_id": "PC-013",
+      "lean_module": "ProofChain.PC013",
+      "kernel_verified": true,
+      "declarations": [
+        {
+          "node_id": "G1",
+          "full_name": "ProofChain.PC013.goldbach_verified_up_to_100",
+          "status": "verified",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "forbidden_axioms": [],
+          "passed": true
+        },
+        {
+          "node_id": "G2",
+          "full_name": "ProofChain.PC013.goldbach_pair_both_odd",
+          "status": "verified",
+          "axioms": [
+            "propext",
+            "Quot.sound"
+          ],
+          "forbidden_axioms": [],
+          "passed": true
+        }
+      ],
+      "errors": []
+    },
+    {
+      "problem_id": "PC-014",
+      "lean_module": "ProofChain.PC014",
+      "kernel_verified": true,
+      "declarations": [
+        {
+          "node_id": "TP1",
+          "full_name": "ProofChain.PC014.twin_prime_mod6_eq_5",
+          "status": "verified",
+          "axioms": [
+            "propext",
+            "Quot.sound"
+          ],
+          "forbidden_axioms": [],
+          "passed": true
+        },
+        {
+          "node_id": "TP2",
+          "full_name": "ProofChain.PC014.twin_prime_witness_chain",
+          "status": "verified",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "forbidden_axioms": [],
+          "passed": true
+        }
+      ],
+      "errors": []
+    },
+    {
+      "problem_id": "PC-015",
+      "lean_module": "ProofChain.PC015",
+      "kernel_verified": true,
+      "declarations": [
+        {
+          "node_id": "C1",
+          "full_name": "ProofChain.PC015.collatz_27_reaches_one",
+          "status": "verified",
+          "axioms": [],
+          "forbidden_axioms": [],
+          "passed": true
+        },
+        {
+          "node_id": "C2",
+          "full_name": "ProofChain.PC015.collatz_mod4_eq1_descent",
+          "status": "verified",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "forbidden_axioms": [],
+          "passed": true
+        }
+      ],
+      "errors": []
+    },
+    {
+      "problem_id": "PC-016",
+      "lean_module": "ProofChain.PC016",
+      "kernel_verified": true,
+      "declarations": [
+        {
+          "node_id": "RH1",
+          "full_name": "ProofChain.PC016.lagarias_rh_at_one",
+          "status": "verified",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "forbidden_axioms": [],
+          "passed": true
+        },
+        {
+          "node_id": "RH2",
+          "full_name": "ProofChain.PC016.divisorSum_of_prime",
+          "status": "verified",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "forbidden_axioms": [],
+          "passed": true
+        }
+      ],
+      "errors": []
+    },
+    {
+      "problem_id": "PC-017",
+      "lean_module": "ProofChain.PC017",
+      "kernel_verified": true,
+      "declarations": [
+        {
+          "node_id": "LG1",
+          "full_name": "ProofChain.PC017.legendre_verified_up_to_40",
+          "status": "verified",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "forbidden_axioms": [],
+          "passed": true
+        }
+      ],
+      "errors": []
+    },
+    {
+      "problem_id": "PC-018",
+      "lean_module": "ProofChain.PC018",
+      "kernel_verified": true,
+      "declarations": [
+        {
+          "node_id": "LN1",
+          "full_name": "ProofChain.PC018.n_sq_plus_one_mod4_ne_3",
+          "status": "verified",
+          "axioms": [
+            "propext"
+          ],
+          "forbidden_axioms": [],
+          "passed": true
+        },
+        {
+          "node_id": "LN2",
+          "full_name": "ProofChain.PC018.n_sq_plus_one_prime_witnesses",
+          "status": "verified",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "forbidden_axioms": [],
+          "passed": true
+        }
+      ],
+      "errors": []
+    },
+    {
+      "problem_id": "PC-019",
+      "lean_module": "ProofChain.PC019",
+      "kernel_verified": true,
+      "declarations": [
+        {
+          "node_id": "OP1",
+          "full_name": "ProofChain.PC019.first_three_even_perfect_numbers",
+          "status": "verified",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "forbidden_axioms": [],
+          "passed": true
+        },
+        {
+          "node_id": "OP2",
+          "full_name": "ProofChain.PC019.prime_not_perfect",
+          "status": "verified",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "forbidden_axioms": [],
+          "passed": true
+        }
+      ],
+      "errors": []
+    },
+    {
+      "problem_id": "PC-020",
+      "lean_module": "ProofChain.PC020",
+      "kernel_verified": true,
+      "declarations": [
+        {
+          "node_id": "ABC1",
+          "full_name": "ProofChain.PC020.radical_prime_power_examples",
+          "status": "verified",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "forbidden_axioms": [],
+          "passed": true
+        },
+        {
+          "node_id": "ABC2",
+          "full_name": "ProofChain.PC020.abc_epsilon_zero_counterexample",
+          "status": "verified",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "forbidden_axioms": [],
+          "passed": true
+        }
+      ],
+      "errors": []
+    },
+    {
+      "problem_id": "PC-021",
+      "lean_module": "ProofChain.PC021",
+      "kernel_verified": true,
+      "declarations": [
+        {
+          "node_id": "BR1",
+          "full_name": "ProofChain.PC021.brocard_three_known_solutions",
+          "status": "verified",
+          "axioms": [
+            "propext"
+          ],
+          "forbidden_axioms": [],
+          "passed": true
+        },
+        {
+          "node_id": "BR2",
+          "full_name": "ProofChain.PC021.brocard_solution_odd",
+          "status": "verified",
+          "axioms": [
+            "propext",
+            "Quot.sound"
+          ],
+          "forbidden_axioms": [],
+          "passed": true
+        }
+      ],
+      "errors": []
+    },
+    {
+      "problem_id": "PC-022",
+      "lean_module": "ProofChain.PC022",
+      "kernel_verified": true,
+      "declarations": [
+        {
+          "node_id": "DS1",
+          "full_name": "ProofChain.PC022.conway_guy_n4_witness",
+          "status": "verified",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "forbidden_axioms": [],
+          "passed": true
+        }
+      ],
+      "errors": []
+    },
+    {
+      "problem_id": "PC-023",
+      "lean_module": "ProofChain.PC023",
+      "kernel_verified": true,
+      "declarations": [
+        {
+          "node_id": "CK1",
+          "full_name": "ProofChain.PC023.parity3_computable_in_2_gates",
+          "status": "verified",
+          "axioms": [
+            "propext",
+            "Quot.sound"
+          ],
+          "forbidden_axioms": [],
+          "passed": true
+        }
+      ],
+      "errors": []
+    },
+    {
+      "problem_id": "PC-024",
+      "lean_module": "ProofChain.PC024",
+      "kernel_verified": true,
+      "declarations": [
+        {
+          "node_id": "BL1",
+          "full_name": "ProofChain.PC024.beal_exponent_two_sharpness",
+          "status": "verified",
+          "axioms": [
+            "propext"
+          ],
+          "forbidden_axioms": [],
+          "passed": true
+        },
+        {
+          "node_id": "BL2",
+          "full_name": "ProofChain.PC024.beal_noncoprime_solution_witness",
+          "status": "verified",
+          "axioms": [
+            "propext"
           ],
           "forbidden_axioms": [],
           "passed": true

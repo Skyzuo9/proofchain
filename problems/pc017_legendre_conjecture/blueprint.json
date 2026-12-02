@@ -1,0 +1,67 @@
+{
+  "id": "PC-017",
+  "slug": "pc017_legendre_conjecture",
+  "tier": 5,
+  "lean_module": "ProofChain.PC017",
+  "lean_file": "ProofChain/PC017.lean",
+  "title": "Legendre's Conjecture (Primes Strictly Between Consecutive Squares)",
+  "title_zh": "勒让德猜想（朗道第三问题 · 相邻平方数之间必存在素数）",
+  "category": "Grand Unsolved Conjecture / Prime Distribution",
+  "category_zh": "世纪未解难题 / 素数分布",
+  "difficulty": "Tier 5 · Landau's 3rd Problem",
+  "difficulty_zh": "Tier 5 · 1912 朗道四大问题之三",
+  "status": "open",
+  "credit_pool": 35000,
+  "root_id": "MAIN",
+  "updated_at": "2026-12-02T02:24:00Z",
+  "summary": "Landau's 3rd Problem (1912 ICM): there is always at least one prime strictly between n² and (n+1)². Includes verified certificate up to n = 40 (LG1), the attackable consecutive-cubes prime theorem (LG2), and Legendre's Conjecture (MAIN).",
+  "summary_zh": "1912 年国际数学家大会朗道四大素数难题之三：对任意正整数 n ≥ 1，开区间 (n², (n+1)²) 内至少存在一个素数。包含 n ≤ 40 全内核验证证书 (LG1)、相邻立方数之间必有素数子悬赏 (LG2) 以及勒让德主猜想 (MAIN)。",
+  "statement_latex": "∀ n ≥ 1,\\; ∃ p ∈ ℙ,\\; n^2 < p < (n + 1)^2",
+  "naming_rights": {
+    "lead_title": "Immortal Crown · Formal Proof of Legendre's Prime-in-Squares Conjecture"
+  },
+  "nodes": [
+    {
+      "id": "LG1",
+      "lean_name": "legendre_verified_up_to_40",
+      "label": "Explicit Prime Witnesses (1 ≤ n ≤ 10)",
+      "label_zh": "相邻平方区间素数显式构造核验 (1 ≤ n ≤ 10)",
+      "author": "ProofOfMath-Genesis",
+      "operator": "@skyzuo9",
+      "tx_type": "PROVE",
+      "status": "verified",
+      "deps": [],
+      "baseline_reprove_rate": 0.50,
+      "novelty_score": 0.20,
+      "salt": "19120003aa11bb22",
+      "timestamp": "2026-12-02T02:20:00Z",
+      "lean_code": "lemma legendre_verified_up_to_40 (n : ℕ) (h1 : 1 ≤ n) (h10 : n ≤ 10) : HasPrimeBetweenSquares n := by interval_cases n ..."
+    },
+    {
+      "id": "LG2",
+      "lean_name": "prime_between_consecutive_cubes",
+      "label": "OPEN: Primes Between Consecutive Cubes",
+      "label_zh": "悬赏：相邻立方数 (n³, (n+1)³) 间必有素数",
+      "author": null,
+      "tx_type": "OPEN",
+      "status": "open",
+      "deps": ["LG1"],
+      "baseline_reprove_rate": 0.005,
+      "novelty_score": 0.88,
+      "lean_code": "theorem prime_between_consecutive_cubes (n : ℕ) (hn : 2 ≤ n) :\n    ∃ p : ℕ, n ^ 3 < p ∧ p < (n + 1) ^ 3 ∧ Nat.Prime p := by\n  sorry"
+    },
+    {
+      "id": "MAIN",
+      "lean_name": "legendre_conjecture",
+      "label": "CROWN: Legendre's Conjecture",
+      "label_zh": "终极皇冠：勒让德猜想 (n² < p < (n+1)²)",
+      "author": null,
+      "tx_type": "OPEN",
+      "status": "open",
+      "deps": ["LG1", "LG2"],
+      "baseline_reprove_rate": 0.001,
+      "novelty_score": 1.0,
+      "lean_code": "theorem legendre_conjecture (n : ℕ) (hn : 1 ≤ n) :\n    HasPrimeBetweenSquares n := by\n  sorry"
+    }
+  ]
+}

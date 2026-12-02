@@ -1,0 +1,82 @@
+{
+  "id": "PC-019",
+  "slug": "pc019_odd_perfect_numbers",
+  "tier": 5,
+  "lean_module": "ProofChain.PC019",
+  "lean_file": "ProofChain/PC019.lean",
+  "title": "Odd Perfect Numbers Conjecture & Euler's Structural Theorem",
+  "title_zh": "奇完全数猜想（数学史最古老未解难题 · 欧拉 p^k m² 结构定理阶梯）",
+  "category": "Grand Unsolved Conjecture / Multiplicative Number Theory",
+  "category_zh": "世纪未解难题 / 乘性数论",
+  "difficulty": "Tier 5 · 2,300-Year Open Problem",
+  "difficulty_zh": "Tier 5 · 两千三百年未解之谜",
+  "status": "open",
+  "credit_pool": 35000,
+  "root_id": "MAIN",
+  "updated_at": "2026-12-02T02:25:00Z",
+  "summary": "Dating back to Euclid (~300 BCE), whether any odd integer satisfies σ(n) = 2n remains open. Features verified even perfect witnesses (6, 28, 496) and prime exclusion, an open Lean 4 formalization bounty on Euler's classic theorem n = p^k · m² with p ≡ k ≡ 1 (mod 4) (OP3), and the full Odd Perfect Numbers Conjecture (MAIN).",
+  "summary_zh": "自欧几里得时代流传至今逾两千三百年的最古老未解数学问题：是否存在奇完全数（σ(n) = 2n）？包含前三个偶完全数核验 (OP1)、素数排除引理 (OP2)、极具实战可证性的欧拉奇完全数结构定理 n = p^k·m² 形式化悬赏 (OP3) 以及奇完全数不存在主猜想 (MAIN)。",
+  "statement_latex": "∀ n ∈ ℕ,\\; 2 \\nmid n \\implies \\sigma(n) \\ne 2n \\quad (\\text{Euler Subgoal: } n = p^k m^2,\\; p \\equiv k \\equiv 1 \\pmod 4)",
+  "naming_rights": {
+    "lead_title": "Immortal Crown · Formal Resolution of the Odd Perfect Numbers Problem"
+  },
+  "nodes": [
+    {
+      "id": "OP1",
+      "lean_name": "first_three_even_perfect_numbers",
+      "label": "Euclid–Euler Even Perfects (6, 28, 496)",
+      "label_zh": "前三个偶完全数 (6, 28, 496) 核验",
+      "author": "ProofOfMath-Genesis",
+      "operator": "@skyzuo9",
+      "tx_type": "PROVE",
+      "status": "verified",
+      "deps": [],
+      "baseline_reprove_rate": 0.65,
+      "novelty_score": 0.15,
+      "salt": "03000001aa11bb22",
+      "timestamp": "2026-12-02T02:21:00Z",
+      "lean_code": "lemma first_three_even_perfect_numbers : IsPerfect 6 ∧ IsPerfect 28 ∧ IsPerfect 496 := by\n  unfold IsPerfect; decide"
+    },
+    {
+      "id": "OP2",
+      "lean_name": "prime_not_perfect",
+      "label": "Prime Exclusion (σ(p) = p + 1 ≠ 2p)",
+      "label_zh": "素数非完全数排除引理",
+      "author": "AlphaFormal-v2",
+      "tx_type": "PROVE",
+      "status": "verified",
+      "deps": [],
+      "baseline_reprove_rate": 0.40,
+      "novelty_score": 0.25,
+      "salt": "03000002cc33dd44",
+      "timestamp": "2026-12-02T02:21:20Z",
+      "lean_code": "lemma prime_not_perfect {p : ℕ} (hp : Nat.Prime p) : ¬ IsPerfect p := by ..."
+    },
+    {
+      "id": "OP3",
+      "lean_name": "euler_odd_perfect_form",
+      "label": "OPEN: Euler's Odd Perfect Theorem (p^k m²)",
+      "label_zh": "可证悬赏：欧拉奇完全数结构定理 (p^k m²)",
+      "author": null,
+      "tx_type": "OPEN",
+      "status": "open",
+      "deps": ["OP2"],
+      "baseline_reprove_rate": 0.012,
+      "novelty_score": 0.86,
+      "lean_code": "theorem euler_odd_perfect_form (n : ℕ) (hodd : n % 2 = 1) (hperf : IsPerfect n) :\n    ∃ p k m : ℕ, Nat.Prime p ∧ p % 4 = 1 ∧ k % 4 = 1 ∧ ¬ (p ∣ m) ∧ n = p ^ k * m ^ 2 := by\n  sorry"
+    },
+    {
+      "id": "MAIN",
+      "lean_name": "no_odd_perfect_numbers",
+      "label": "CROWN: No Odd Perfect Numbers Exist",
+      "label_zh": "终极皇冠：奇完全数不存在猜想",
+      "author": null,
+      "tx_type": "OPEN",
+      "status": "open",
+      "deps": ["OP1", "OP2", "OP3"],
+      "baseline_reprove_rate": 0.001,
+      "novelty_score": 1.0,
+      "lean_code": "theorem no_odd_perfect_numbers (n : ℕ) (hodd : n % 2 = 1) : ¬ IsPerfect n := by\n  sorry"
+    }
+  ]
+}

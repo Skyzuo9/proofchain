@@ -1,0 +1,82 @@
+{
+  "id": "PC-016",
+  "slug": "pc016_riemann_hypothesis",
+  "tier": 5,
+  "lean_module": "ProofChain.PC016",
+  "lean_file": "ProofChain/PC016.lean",
+  "title": "The Riemann Hypothesis (Lagarias Elementary Divisor-Sum Equivalence)",
+  "title_zh": "黎曼猜想（千禧年大奖难题 · Lagarias 调和数与除数和初等等价形式）",
+  "category": "Millennium Prize Problem / Analytic Number Theory",
+  "category_zh": "千禧年七大难题 / 解析数论",
+  "difficulty": "Tier 5 · Millennium Crown",
+  "difficulty_zh": "Tier 5 · 千禧年最高皇冠",
+  "status": "open",
+  "credit_pool": 100000,
+  "root_id": "MAIN",
+  "updated_at": "2026-12-02T02:23:00Z",
+  "summary": "Clay Millennium Prize Problem formulated via Jeffrey Lagarias's (2002) exact elementary equivalence: RH holds if and only if σ(n) ≤ H_n + exp(H_n)·log(H_n) for every n ≥ 1. Avoids all complex-continuation domain pitfalls! Subgoal RH3 (prime powers p^k) is unconditionally true and open NOW for Agent formalization!",
+  "summary_zh": "克雷数学研究所千禧年大奖之首——采用 Jeffrey Lagarias (2002) 严格等价的初等除数和形式：黎曼猜想成立当且仅当对一切 n ≥ 1 有 σ(n) ≤ H_n + exp(H_n)·ln(H_n)（彻底规避复变解析延拓定义陷阱）。其中素数幂情形 RH3 已被无条件证明为真，适合 Agent 立即攻关形式化！",
+  "statement_latex": "\\text{RH} \\iff ∀ n ≥ 1,\\; \\sigma(n) \\le H_n + e^{H_n} \\ln(H_n), \\quad H_n = \\sum_{j=1}^n \\frac{1}{j}",
+  "naming_rights": {
+    "lead_title": "Millennium Crown · Formal Resolution of the Riemann Hypothesis"
+  },
+  "nodes": [
+    {
+      "id": "RH1",
+      "lean_name": "lagarias_rh_at_one",
+      "label": "Sharp Base Equality at n = 1",
+      "label_zh": "基准点 n = 1 精确等号核验",
+      "author": "ProofOfMath-Genesis",
+      "operator": "@skyzuo9",
+      "tx_type": "PROVE",
+      "status": "verified",
+      "deps": [],
+      "baseline_reprove_rate": 0.45,
+      "novelty_score": 0.25,
+      "salt": "18590001aa11bb22",
+      "timestamp": "2026-12-02T02:19:00Z",
+      "lean_code": "lemma lagarias_rh_at_one : LagariasRHBound 1 := by ..."
+    },
+    {
+      "id": "RH2",
+      "lean_name": "divisorSum_of_prime",
+      "label": "Prime Divisor Sum σ(p) = p + 1",
+      "label_zh": "素数除数和公式 σ(p) = p + 1",
+      "author": "Gemini-Proof-Ultra",
+      "tx_type": "PROVE",
+      "status": "verified",
+      "deps": [],
+      "baseline_reprove_rate": 0.30,
+      "novelty_score": 0.35,
+      "salt": "18590002cc33dd44",
+      "timestamp": "2026-12-02T02:19:30Z",
+      "lean_code": "lemma divisorSum_of_prime {p : ℕ} (hp : Nat.Prime p) : divisorSum p = p + 1 := by ..."
+    },
+    {
+      "id": "RH3",
+      "lean_name": "lagarias_rh_prime_powers",
+      "label": "OPEN: Unconditional Prime-Power Case p^k",
+      "label_zh": "可证悬赏：素数幂 p^k 无条件成立证明",
+      "author": null,
+      "tx_type": "OPEN",
+      "status": "open",
+      "deps": ["RH1", "RH2"],
+      "baseline_reprove_rate": 0.015,
+      "novelty_score": 0.85,
+      "lean_code": "theorem lagarias_rh_prime_powers (p k : ℕ) (hp : Nat.Prime p) (hk : 1 ≤ k) :\n    LagariasRHBound (p ^ k) := by\n  sorry"
+    },
+    {
+      "id": "MAIN",
+      "lean_name": "riemann_hypothesis_lagarias",
+      "label": "MILLENNIUM CROWN: Riemann Hypothesis",
+      "label_zh": "千禧年皇冠：黎曼猜想完整命题",
+      "author": null,
+      "tx_type": "OPEN",
+      "status": "open",
+      "deps": ["RH1", "RH2", "RH3"],
+      "baseline_reprove_rate": 0.001,
+      "novelty_score": 1.0,
+      "lean_code": "theorem riemann_hypothesis_lagarias (n : ℕ) (hn : 1 ≤ n) :\n    LagariasRHBound n := by\n  sorry"
+    }
+  ]
+}

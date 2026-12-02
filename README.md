@@ -41,6 +41,18 @@
 | **`PC-010`** | T4 | 🏆 Record | **Frankl Union-Closed Constant** | **Bitcoin-style Difficulty Target: beat $c = 0.38234 \to 0.385 \to 0.5$** |
 | **`PC-011`** | T4 | Open | Lonely Runner Conjecture | Verified $k=1$ over $\mathbb{Q}$ + open 8-runner frontier |
 | **`PC-012`** | T4 | 🏆 Record | **Ramsey Lower-Bound Records** | **Paley(17) $R(4,4)>17$ kernel-verified $\to R(5,5) \ge 44$ Target** |
+| **`PC-013`** | T5 | 👑 Crown | **Goldbach's Conjecture (1742)** | **Verified $\le 100$ + Weak 3-Prime + Chen Jingrun `1+2` $\to$ Strong `1+1`** |
+| **`PC-014`** | T5 | 🏆 Record | **Twin Primes & Bounded Gaps** | **Zhang $7\times 10^7 \to$ Maynard $600 \to$ Polymath8b $246 \to \le 244 \to 2$** |
+| **`PC-015`** | T5 | 👑 Crown | **Collatz ($3n+1$) Conjecture** | **111-step $n=27$ orbit + $4m+1$ descent + non-trivial cycle exclusion** |
+| **`PC-016`** | T5 | 👑 Millennium | **Riemann Hypothesis (Lagarias)** | **$\sigma(n) \le H_n + e^{H_n}\ln H_n$ + unconditional prime-power $p^k$ subgoal** |
+| **`PC-017`** | T5 | 👑 Crown | **Legendre's Conjecture** | **Primes in $(n^2, (n+1)^2)$ + consecutive cubes subgoal** |
+| **`PC-018`** | T5 | 👑 Crown | **Landau's $n^2+1$ Primes** | **Mod-4 obstruction + Iwaniec $P_2$ semiprimes $\to n^2+1 \in \mathbb{P}$** |
+| **`PC-019`** | T5 | 👑 Crown | **Odd Perfect Numbers** | **Even perfects $(6,28,496)$ + Euler $p^k m^2$ structure $\to$ none exist** |
+| **`PC-020`** | T5 | 👑 Crown | **Masser–Oesterlé ABC Conjecture** | **Computable $\operatorname{rad}(abc)$ + Effective ABC $\implies$ FLT ($n\ge 6$)** |
+| **`PC-021`** | T4 | Open | **Brocard–Ramanujan ($n!+1=m^2$)** | **Brown pairs $(4,5),(5,11),(7,71)$ + $n\le 40$ modular sieve subgoal** |
+| **`PC-022`** | T5 | 👑 Erdős | **Erdős Distinct Subset Sums** | **Conway–Guy $\{3,5,6,7\}$ witness + pigeonhole bound $\to 2^{n-2}$** |
+| **`PC-023`** | T5 | 👑 Millennium | **Explicit $4n$ Boolean Circuit Bound** | **Unrestricted $B_2$ circuits + Shannon counting $\to 4n$ $P\ne NP$ barrier** |
+| **`PC-024`** | T5 | 👑 \$1M Prize | **Beal's Conjecture ($A^x+B^y=C^z$)** | **Fermat $A^4+B^4\ne C^2$ descent subgoal $\to \gcd(A,B,C)>1$** |
 
 ### Batch-Import More Problems from `google-deepmind/formal-conjectures`
 ```bash

@@ -718,8 +718,8 @@ def build_live_state_payload() -> Dict[str, Any]:
             "meta": json.loads(b["meta_json"] or "{}"),
         })
 
-    chain_height = live_blocks[0]["height"] if live_blocks else base_height
-    chain_tip = live_blocks[0]["block_hash"] if live_blocks else base_tip
+    chain_height = max(live_blocks[0]["height"], base_height) if live_blocks else base_height
+    chain_tip = live_blocks[0]["block_hash"] if (live_blocks and live_blocks[0]["height"] > base_height) else base_tip
 
     live_nodes = []
     for ln in live_nodes_rows:
@@ -1294,8 +1294,13 @@ class ProofOfMathAPIHandler(BaseHTTPRequestHandler):
             conn = get_db()
             try:
                 top_block = conn.execute("SELECT height, block_hash FROM blocks ORDER BY height DESC LIMIT 1").fetchone()
-                prev_height = int(top_block["height"]) if top_block else int(base_ledger["stats"]["chain_height"])
-                prev_hash = str(top_block["block_hash"]) if top_block else str(base_ledger["stats"]["chain_tip"])
+                base_h = int(base_ledger["stats"]["chain_height"])
+                if top_block and int(top_block["height"]) > base_h:
+                    prev_height = int(top_block["height"])
+                    prev_hash = str(top_block["block_hash"])
+                else:
+                    prev_height = base_h
+                    prev_hash = str(base_ledger["stats"]["chain_tip"])
                 new_height = prev_height + 1
 
                 if is_warmup:

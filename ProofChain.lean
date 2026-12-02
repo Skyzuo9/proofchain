@@ -11,3 +11,15 @@ import ProofChain.PC009
 import ProofChain.PC010
 import ProofChain.PC011
 import ProofChain.PC012
+import ProofChain.PC013
+import ProofChain.PC014
+import ProofChain.PC015
+import ProofChain.PC016
+import ProofChain.PC017
+import ProofChain.PC018
+import ProofChain.PC019
+import ProofChain.PC020
+import ProofChain.PC021
+import ProofChain.PC022
+import ProofChain.PC023
+import ProofChain.PC024

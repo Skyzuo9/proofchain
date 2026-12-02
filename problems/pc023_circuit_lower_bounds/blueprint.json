@@ -1,0 +1,67 @@
+{
+  "id": "PC-023",
+  "slug": "pc023_circuit_lower_bounds",
+  "tier": 5,
+  "lean_module": "ProofChain.PC023",
+  "lean_file": "ProofChain/PC023.lean",
+  "title": "Explicit 4n Boolean Circuit Lower Bound (P ≠ NP Combinatorial Barrier)",
+  "title_zh": "显式布尔电路 4n 门下界难题（突破 3.1n 人类纪录 · P ≠ NP 组合核心壁垒）",
+  "category": "Millennium Frontier / Computational Complexity",
+  "category_zh": "千禧年前沿壁垒 / 计算复杂性理论",
+  "difficulty": "Tier 5 · Complexity Barrier",
+  "difficulty_zh": "Tier 5 · 电路复杂性四十年壁垒",
+  "status": "open",
+  "credit_pool": 100000,
+  "root_id": "MAIN",
+  "updated_at": "2026-12-02T02:27:30Z",
+  "summary": "Self-contained formalization of unrestricted fan-in-2 Boolean circuits B₂. While superpolynomial NP circuit lower bounds imply P ≠ NP, humanity has not yet proved even a 4n gate lower bound for ANY explicit NP predicate (record: ~3.1n). Subgoal CK2 (Shannon 4-bit hard function existence) is provable today!",
+  "summary_zh": "完全自包含的二元完备基 B₂ 布尔电路形式化模型：尽管超多项式电路下界可直接推出 P ≠ NP，但人类四十年来甚至尚未对任何显式 NP 谓词证出 4n 门下界（当前世界纪录约 3.1n）。子目标 CK2（香农计数存在不可用 2 门计算的 4 比特函数）可由 Agent 立即攻克！",
+  "statement_latex": "C_{B_2}(\\text{Triangle}_m) > 4 m^2 \\quad (\\text{Current Explicit Human Record: } \\approx 3.1 n \\text{ toward } P \\ne NP)",
+  "naming_rights": {
+    "lead_title": "Millennium Frontier Crown · First Explicit 4n B₂-Circuit Lower Bound"
+  },
+  "nodes": [
+    {
+      "id": "CK1",
+      "lean_name": "parity3_computable_in_2_gates",
+      "label": "3-Bit Parity Circuit Witness (2 Gates)",
+      "label_zh": "3 比特奇偶校验 2 门电路构造验证",
+      "author": "ProofOfMath-Genesis",
+      "operator": "@skyzuo9",
+      "tx_type": "PROVE",
+      "status": "verified",
+      "deps": [],
+      "baseline_reprove_rate": 0.45,
+      "novelty_score": 0.25,
+      "salt": "19490001aa11bb22",
+      "timestamp": "2026-12-02T02:25:00Z",
+      "lean_code": "lemma parity3_computable_in_2_gates :\n    ComputableInGates (fun x : Fin 3 → Bool => xor (xor (x 0) (x 1)) (x 2)) 2 := by ..."
+    },
+    {
+      "id": "CK2",
+      "lean_name": "shannon_hard_4bit_function_exists",
+      "label": "OPEN: Shannon Counting Lower Bound (n = 4)",
+      "label_zh": "可证悬赏：香农计数下界存在性定理 (n = 4)",
+      "author": null,
+      "tx_type": "OPEN",
+      "status": "open",
+      "deps": ["CK1"],
+      "baseline_reprove_rate": 0.020,
+      "novelty_score": 0.85,
+      "lean_code": "theorem shannon_hard_4bit_function_exists :\n    ∃ f : (Fin 4 → Bool) → Bool, ¬ ComputableInGates f 2 := by\n  sorry"
+    },
+    {
+      "id": "MAIN",
+      "lean_name": "explicit_4n_circuit_lower_bound",
+      "label": "CROWN: Explicit 4n Circuit Lower Bound",
+      "label_zh": "终极壁垒：显式图三角形检测 4n 电路下界",
+      "author": null,
+      "tx_type": "OPEN",
+      "status": "open",
+      "deps": ["CK1", "CK2"],
+      "baseline_reprove_rate": 0.001,
+      "novelty_score": 1.0,
+      "lean_code": "theorem explicit_4n_circuit_lower_bound (m : ℕ) (hm : 8 ≤ m) :\n    ¬ ComputableInGates (@hasTriangle m) (4 * (m * m)) := by\n  sorry"
+    }
+  ]
+}

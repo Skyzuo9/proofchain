@@ -1,0 +1,67 @@
+{
+  "id": "PC-022",
+  "slug": "pc022_erdos_subset_sums",
+  "tier": 5,
+  "lean_module": "ProofChain.PC022",
+  "lean_file": "ProofChain/PC022.lean",
+  "title": "Erdős Distinct Subset Sums Conjecture ($500 Erdős Prize)",
+  "title_zh": "埃尔德什各异子集和极值猜想（Erdős 悬赏难题 · 2^(n-2) 指数下界）",
+  "category": "Grand Unsolved Conjecture / Additive Combinatorics",
+  "category_zh": "世纪未解难题 / 加性组合",
+  "difficulty": "Tier 5 · Erdős Prize Problem",
+  "difficulty_zh": "Tier 5 · 埃尔德什经典悬赏难题",
+  "status": "open",
+  "credit_pool": 45000,
+  "root_id": "MAIN",
+  "updated_at": "2026-12-02T02:27:00Z",
+  "summary": "One of Paul Erdős's oldest (1931) prized problems: if A ⊂ ℕ⁺ of size n ≥ 3 has all 2ⁿ subset sums distinct, must max(A) ≥ 2^(n-2)? Includes the verified Conway–Guy n = 4 witness {3,5,6,7} beating powers of two (DS1), the provable 2ⁿ ≤ n·max(A) + 1 pigeonhole bound (DS2), and Erdős's 2^(n-2) Conjecture (MAIN).",
+  "summary_zh": "Paul Erdős 最早提出的经典悬赏问题（1931）：若 n 元正整数集 A 的全部 2ⁿ 个子集和两两不同，是否必有 max(A) ≥ 2^(n-2)？包含超越 2 的幂构造的 Conway–Guy 四元证人 {3,5,6,7} 过核验证 (DS1)、立即可证的鸽巢计数下界 2ⁿ ≤ n·max(A)+1 (DS2) 以及 Erdős 指数常数主猜想 (MAIN)。",
+  "statement_latex": "|A| = n ≥ 3,\\; \\text{all } 2^n \\text{ subset sums distinct} \\implies \\max(A) \\ge 2^{n-2}",
+  "naming_rights": {
+    "lead_title": "Immortal Crown · Formal Resolution of Erdős's Distinct Subset Sums Conjecture"
+  },
+  "nodes": [
+    {
+      "id": "DS1",
+      "lean_name": "conway_guy_n4_witness",
+      "label": "Conway–Guy Tight Witness {3, 5, 6, 7}",
+      "label_zh": "Conway–Guy 四元紧构造 {3,5,6,7} 核验",
+      "author": "ProofOfMath-Genesis",
+      "operator": "@skyzuo9",
+      "tx_type": "PROVE",
+      "status": "verified",
+      "deps": [],
+      "baseline_reprove_rate": 0.55,
+      "novelty_score": 0.25,
+      "salt": "19310001aa11bb22",
+      "timestamp": "2026-12-02T02:24:00Z",
+      "lean_code": "lemma conway_guy_n4_witness : HasDistinctSubsetSums ({3, 5, 6, 7} : Finset ℕ) := by\n  unfold HasDistinctSubsetSums; decide"
+    },
+    {
+      "id": "DS2",
+      "lean_name": "subset_sums_pigeonhole_bound",
+      "label": "OPEN: Pigeonhole Bound 2ⁿ ≤ n·max(A) + 1",
+      "label_zh": "可证悬赏：子集和鸽巢下界 2ⁿ ≤ n·max(A) + 1",
+      "author": null,
+      "tx_type": "OPEN",
+      "status": "open",
+      "deps": ["DS1"],
+      "baseline_reprove_rate": 0.022,
+      "novelty_score": 0.80,
+      "lean_code": "theorem subset_sums_pigeonhole_bound (A : Finset ℕ)\n    (hpos : ∀ x ∈ A, 0 < x) (hdist : HasDistinctSubsetSums A) :\n    2 ^ A.card ≤ A.card * A.sup id + 1 := by\n  sorry"
+    },
+    {
+      "id": "MAIN",
+      "lean_name": "erdos_distinct_subset_sums_conjecture",
+      "label": "CROWN: Erdős 2^(n-2) Subset Sums Bound",
+      "label_zh": "终极皇冠：埃尔德什 2^(n-2) 子集和猜想",
+      "author": null,
+      "tx_type": "OPEN",
+      "status": "open",
+      "deps": ["DS1", "DS2"],
+      "baseline_reprove_rate": 0.001,
+      "novelty_score": 1.0,
+      "lean_code": "theorem erdos_distinct_subset_sums_conjecture (A : Finset ℕ)\n    (hcard : 3 ≤ A.card) (hpos : ∀ x ∈ A, 0 < x) (hdist : HasDistinctSubsetSums A) :\n    2 ^ A.card ≤ 4 * A.sup id := by\n  sorry"
+    }
+  ]
+}

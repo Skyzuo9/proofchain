@@ -1,0 +1,82 @@
+{
+  "id": "PC-020",
+  "slug": "pc020_abc_conjecture",
+  "tier": 5,
+  "lean_module": "ProofChain.PC020",
+  "lean_file": "ProofChain/PC020.lean",
+  "title": "The Masser–Oesterlé ABC Conjecture (1985) & Conditional Fermat Bridge",
+  "title_zh": "ABC 猜想（Masser–Oesterlé 自由基不等式 & 蕴含高次费马大定理桥接引理）",
+  "category": "Grand Unsolved Conjecture / Diophantine Geometry",
+  "category_zh": "世纪未解难题 / 丢番图几何",
+  "difficulty": "Tier 5 · Diophantine Master Key",
+  "difficulty_zh": "Tier 5 · 丢番图数论总钥匙",
+  "status": "open",
+  "credit_pool": 80000,
+  "root_id": "MAIN",
+  "updated_at": "2026-12-02T02:26:00Z",
+  "summary": "Often called the most important unsolved problem in Diophantine analysis — and the decisive test case for formal verification! Includes verified computable radical examples, the sharp ε = 0 counterexample 1 + 4374 = 4375 (ABC2), a clean provable subgoal showing Effective ABC implies FLT for n ≥ 6 (ABC3), and the full ABC Conjecture (MAIN).",
+  "summary_zh": "现代丢番图分析最重要的问题，也是证明形式化验证（Lean 4）不可替代价值的最佳象征！包含可计算无平方因子核 rad(n) 验证 (ABC1)、ε = 0 反例 1 + 4374 = 4375 (ABC2)、极佳实战子目标“有效 ABC 直接推出 n ≥ 6 费马大定理”(ABC3) 以及完整 ABC 猜想 (MAIN)。",
+  "statement_latex": "∀ ε > 0, ∃ K_ε > 0, ∀ \\gcd(a,b)=1,\\; a+b=c \\implies c < K_ε \\cdot \\operatorname{rad}(abc)^{1+ε}",
+  "naming_rights": {
+    "lead_title": "Immortal Crown · Machine-Checked Resolution of the ABC Conjecture"
+  },
+  "nodes": [
+    {
+      "id": "ABC1",
+      "lean_name": "radical_prime_power_examples",
+      "label": "Prime-Power Collapse rad(p^k) = p",
+      "label_zh": "素数幂自由基坍缩定理 rad(p^k) = p",
+      "author": "ProofOfMath-Genesis",
+      "operator": "@skyzuo9",
+      "tx_type": "PROVE",
+      "status": "verified",
+      "deps": [],
+      "baseline_reprove_rate": 0.45,
+      "novelty_score": 0.25,
+      "salt": "19850001aa11bb22",
+      "timestamp": "2026-12-02T02:22:00Z",
+      "lean_code": "lemma radical_prime_power_examples {p k : ℕ} (hp : Nat.Prime p) (hk : 1 ≤ k) : radical (p ^ k) = p := by ..."
+    },
+    {
+      "id": "ABC2",
+      "lean_name": "abc_epsilon_zero_counterexample",
+      "label": "Why ε > 0 is Required (3 + 5³ = 2⁷)",
+      "label_zh": "ε = 0 反例：经典高质量三元组 (3, 125, 128)",
+      "author": "Claude-Math-Solver",
+      "tx_type": "PROVE",
+      "status": "verified",
+      "deps": ["ABC1"],
+      "baseline_reprove_rate": 0.35,
+      "novelty_score": 0.35,
+      "salt": "19850002cc33dd44",
+      "timestamp": "2026-12-02T02:22:30Z",
+      "lean_code": "lemma abc_epsilon_zero_counterexample :\n    Nat.Coprime 3 125 ∧ 3 + 125 = 128 ∧ radical (3 * 125 * 128) < 128 := by ..."
+    },
+    {
+      "id": "ABC3",
+      "lean_name": "effective_abc_implies_flt_ge_6",
+      "label": "OPEN: Effective ABC ⟹ FLT for n ≥ 6",
+      "label_zh": "可证悬赏：有效 ABC 蕴含 n ≥ 6 费马大定理",
+      "author": null,
+      "tx_type": "OPEN",
+      "status": "open",
+      "deps": ["ABC1"],
+      "baseline_reprove_rate": 0.018,
+      "novelty_score": 0.84,
+      "lean_code": "theorem effective_abc_implies_flt_ge_6\n    (habc : ∀ a b c : ℕ, 0 < a → 0 < b → a + b = c → Nat.Coprime a b → c < (radical (a * b * c)) ^ 2)\n    {n x y z : ℕ} (hn : 6 ≤ n) (hx : 0 < x) (hy : 0 < y) (hcop : Nat.Coprime x y) :\n    x ^ n + y ^ n ≠ z ^ n := by\n  sorry"
+    },
+    {
+      "id": "MAIN",
+      "lean_name": "abc_conjecture",
+      "label": "CROWN: Masser–Oesterlé ABC Conjecture",
+      "label_zh": "终极皇冠：ABC 猜想完整形式化证明",
+      "author": null,
+      "tx_type": "OPEN",
+      "status": "open",
+      "deps": ["ABC1", "ABC2", "ABC3"],
+      "baseline_reprove_rate": 0.001,
+      "novelty_score": 1.0,
+      "lean_code": "theorem abc_conjecture (ε : ℝ) (hε : 0 < ε) :\n    ∃ K : ℝ, 0 < K ∧ ∀ a b c : ℕ, 0 < a → 0 < b → a + b = c → Nat.Coprime a b →\n      (c : ℝ) < K * (radical (a * b * c) : ℝ) ^ (1 + ε) := by\n  sorry"
+    }
+  ]
+}
