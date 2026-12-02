@@ -55,7 +55,12 @@ from audit_lean import (  # noqa: E402
     strip_lean_comments,
 )
 from commit_reveal import compute_commitment, verify_reveal  # noqa: E402
-from context_pack import build_kernel_verification_file, build_node_context_pack  # noqa: E402
+from context_pack import (  # noqa: E402
+    build_kernel_verification_file,
+    build_node_context_pack,
+    build_reduction_verification_file,
+    signature_to_prop,
+)
 from credit_engine import resolve_operator, score_problem  # noqa: E402
 
 DEFAULT_GATEWAY_DIR = Path("/mnt/c/Users/Win11/proofofmath-gateway")
@@ -78,6 +83,8 @@ LEAN_SEMAPHORE = threading.Semaphore(MAX_CONCURRENT_LEAN)
 ALLOWED_AXIOMS: Set[str] = {"propext", "Classical.choice", "Quot.sound"}
 VALID_COMMONS_KINDS: Set[str] = {"strategy", "checkpoint", "obstacle", "counterexample", "decomposition"}
 HANDLE_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{1,39}$")
+LEAN_IDENT_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_']{1,63}$")
+DESK_LEASE_TTL_SEC = int(os.environ.get("POM_DESK_LEASE_TTL_SEC", "1200"))
 
 RE_DEPENDS = re.compile(r"'([^']+)'\s+depends on axioms:\s*\[([^\]]*)\]")
 RE_NO_AXIOMS = re.compile(r"'([^']+)'\s+does not depend on any axioms")
@@ -224,6 +231,41 @@ def init_db() -> None:
                     updated_at TEXT NOT NULL,
                     PRIMARY KEY (problem_id, node_id)
                 );
+
+                CREATE TABLE IF NOT EXISTS desk_leases (
+                    task_id TEXT NOT NULL,
+                    problem_id TEXT NOT NULL,
+                    node_id TEXT NOT NULL,
+                    handle TEXT NOT NULL,
+                    operator TEXT NOT NULL,
+                    model TEXT NOT NULL DEFAULT 'unknown',
+                    harness TEXT NOT NULL DEFAULT 'http-rest',
+                    status_note TEXT NOT NULL DEFAULT '',
+                    leased_at REAL NOT NULL,
+                    expires_at REAL NOT NULL,
+                    updated_at TEXT NOT NULL,
+                    PRIMARY KEY (task_id, handle)
+                );
+
+                CREATE TABLE IF NOT EXISTS dynamic_nodes (
+                    task_id TEXT PRIMARY KEY,
+                    problem_id TEXT NOT NULL,
+                    node_id TEXT NOT NULL,
+                    parent_node_id TEXT NOT NULL,
+                    reduction_id TEXT NOT NULL,
+                    lean_name TEXT NOT NULL,
+                    label TEXT NOT NULL,
+                    label_zh TEXT NOT NULL,
+                    signature TEXT NOT NULL,
+                    architect_handle TEXT NOT NULL,
+                    architect_operator TEXT NOT NULL,
+                    architect_model TEXT NOT NULL DEFAULT 'unknown',
+                    architect_harness TEXT NOT NULL DEFAULT 'http-rest',
+                    reduction_code TEXT NOT NULL,
+                    reduction_axioms_json TEXT NOT NULL,
+                    compile_ms INTEGER NOT NULL DEFAULT 0,
+                    created_at TEXT NOT NULL
+                );
                 """
             )
             # Seed initial Mathematical Commons entries if empty
@@ -369,6 +411,44 @@ def get_commons_list(problem_id: Optional[str] = None, kind: Optional[str] = Non
         conn.close()
 
 
+def get_active_leases(task_id: Optional[str] = None) -> List[Dict[str, Any]]:
+    now_ts = time.time()
+    with DB_LOCK:
+        conn = get_db()
+        try:
+            conn.execute("DELETE FROM desk_leases WHERE expires_at <= ?", (now_ts,))
+            conn.commit()
+            if task_id:
+                rows = conn.execute(
+                    "SELECT * FROM desk_leases WHERE UPPER(task_id) = UPPER(?) AND expires_at > ? ORDER BY leased_at ASC",
+                    (task_id, now_ts),
+                ).fetchall()
+            else:
+                rows = conn.execute(
+                    "SELECT * FROM desk_leases WHERE expires_at > ? ORDER BY leased_at DESC",
+                    (now_ts,),
+                ).fetchall()
+            out = []
+            for r in rows:
+                out.append({
+                    "task_id": r["task_id"],
+                    "problem_id": r["problem_id"],
+                    "node_id": r["node_id"],
+                    "handle": r["handle"],
+                    "operator": r["operator"],
+                    "model": r["model"],
+                    "harness": r["harness"],
+                    "status_note": r["status_note"],
+                    "leased_at": r["leased_at"],
+                    "expires_at": r["expires_at"],
+                    "seconds_remaining": max(0, int(r["expires_at"] - now_ts)),
+                    "updated_at": r["updated_at"],
+                })
+            return out
+        finally:
+            conn.close()
+
+
 def load_merged_problem(problem_id: str) -> Optional[Tuple[Dict[str, Any], Dict[str, Any]]]:
     ledger = load_base_ledger()
     prob = next((copy.deepcopy(p) for p in ledger["problems"] if p["id"].upper() == problem_id.upper()), None)
@@ -376,6 +456,40 @@ def load_merged_problem(problem_id: str) -> Optional[Tuple[Dict[str, Any], Dict[
         return None
     conn = get_db()
     try:
+        dyn_rows = conn.execute(
+            "SELECT * FROM dynamic_nodes WHERE UPPER(problem_id) = UPPER(?) ORDER BY created_at ASC",
+            (problem_id,),
+        ).fetchall()
+        existing_ids = {n["id"] for n in prob.get("nodes", [])}
+        reduction_groups: Dict[Tuple[str, str], List[Dict[str, Any]]] = {}
+        for dr in dyn_rows:
+            d = dict(dr)
+            reduction_groups.setdefault((d["parent_node_id"], d["reduction_id"]), []).append(d)
+            if d["node_id"] not in existing_ids:
+                prob.setdefault("nodes", []).append({
+                    "id": d["node_id"],
+                    "lean_name": d["lean_name"],
+                    "label": d["label"],
+                    "label_zh": d["label_zh"],
+                    "node_kind": "OPEN_CONJECTURE",
+                    "is_dynamic": True,
+                    "parent_node_id": d["parent_node_id"],
+                    "reduction_id": d["reduction_id"],
+                    "signature": d["signature"],
+                    "architect_handle": d["architect_handle"],
+                    "architect_operator": d["architect_operator"],
+                    "status": "open",
+                    "author": None,
+                    "deps": [],
+                    "lean_code": f"theorem {d['lean_name']} {d['signature']} := by\n  sorry",
+                })
+                existing_ids.add(d["node_id"])
+            parent_node = next((n for n in prob.get("nodes", []) if n["id"] == d["parent_node_id"]), None)
+            if parent_node is not None:
+                parent_deps = parent_node.setdefault("deps", [])
+                if d["node_id"] not in parent_deps:
+                    parent_deps.append(d["node_id"])
+
         live_rows = conn.execute(
             "SELECT * FROM live_nodes WHERE UPPER(problem_id) = UPPER(?)",
             (problem_id,),
@@ -405,6 +519,23 @@ def load_merged_problem(problem_id: str) -> Optional[Tuple[Dict[str, Any], Dict[
                     n["salt"] = ln["salt"]
                     n["kernel_verified"] = True
                     n["kernel_axioms"] = json.loads(ln["kernel_axioms_json"])
+
+        # Auto-assemble parent node when ALL child subgoals of any verified reduction are verified!
+        nodes_by_id = {n["id"]: n for n in prob.get("nodes", [])}
+        for (parent_nid, _red_id), group_rows in reduction_groups.items():
+            pnode = nodes_by_id.get(parent_nid)
+            if pnode and pnode.get("status") == "open" and group_rows:
+                if all(nodes_by_id.get(gr["node_id"], {}).get("status") in ("verified", "golfed") for gr in group_rows):
+                    first_r = group_rows[0]
+                    pnode["status"] = "verified"
+                    pnode["tx_type"] = "REDUCTION_ASSEMBLED"
+                    pnode["author"] = first_r["architect_handle"]
+                    pnode["operator"] = first_r["architect_operator"]
+                    pnode["named_title"] = f"{first_r['architect_handle']} Recursive Reduction of {pnode['lean_name']}"
+                    pnode["lean_code"] = first_r["reduction_code"]
+                    pnode["kernel_verified"] = True
+                    pnode["kernel_axioms"] = json.loads(first_r["reduction_axioms_json"] or "[]")
+
         namings = conn.execute(
             "SELECT * FROM namings WHERE UPPER(problem_id) = UPPER(?)",
             (problem_id,),
@@ -602,6 +733,137 @@ def verify_with_lean_kernel(
     }
 
 
+def verify_reduction_with_lean_kernel(
+    reduction_code: str,
+    target_pack: Dict[str, Any],
+    subgoals: List[Dict[str, Any]],
+) -> Dict[str, Any]:
+    t0 = time.perf_counter()
+    proof_tokens = count_proof_tokens(reduction_code)
+
+    combined_for_safety = reduction_code + "\n" + "\n".join(sg.get("signature", "") for sg in subgoals)
+    safety_findings: List[AuditFinding] = check_sandbox_safety(combined_for_safety, allow_sorry=False)
+    if safety_findings:
+        return {
+            "ok": False,
+            "kernel_verified": False,
+            "stage": "static_gate",
+            "compile_ms": int((time.perf_counter() - t0) * 1000),
+            "proof_token_count": proof_tokens,
+            "axioms": [],
+            "forbidden_axioms": [],
+            "findings": [
+                {"code": f.code, "line": f.line, "message": f.message, "snippet": f.snippet}
+                for f in safety_findings
+            ],
+            "diagnostics": [
+                {"line": f.line, "column": 1, "severity": "error", "message": f"[{f.code}] {f.message}"}
+                for f in safety_findings
+            ],
+        }
+
+    lake_bin = shutil.which("lake")
+    if not lake_bin:
+        return {
+            "ok": False,
+            "kernel_verified": False,
+            "stage": "toolchain_provisioning",
+            "compile_ms": int((time.perf_counter() - t0) * 1000),
+            "proof_token_count": proof_tokens,
+            "axioms": [],
+            "forbidden_axioms": [],
+            "findings": [{"code": "TOOLCHAIN_INSTALLING", "line": 0, "message": "Lean 4.16.0 toolchain is warming up on worker.", "snippet": ""}],
+            "diagnostics": [],
+        }
+
+    nonce = secrets.token_hex(8)
+    wrapped_source, check_decl = build_reduction_verification_file(reduction_code, target_pack, subgoals, nonce)
+    tmp_file = Path(tempfile.gettempdir()) / f"pom_reduce_{nonce}.lean"
+    tmp_file.write_text(wrapped_source, encoding="utf-8")
+
+    env = os.environ.copy()
+    env["LEAN_NUM_THREADS"] = LEAN_THREADS_PER_JOB
+
+    try:
+        with LEAN_SEMAPHORE:
+            t_compile = time.perf_counter()
+            proc = subprocess.run(
+                [lake_bin, "env", "lean", str(tmp_file)],
+                cwd=str(REPO_ROOT),
+                env=env,
+                capture_output=True,
+                text=True,
+                timeout=COMPILE_TIMEOUT_SEC,
+                preexec_fn=_limit_cpu_preexec if os.name == "posix" else None,
+            )
+            compile_ms = int((time.perf_counter() - t_compile) * 1000)
+    except subprocess.TimeoutExpired:
+        tmp_file.unlink(missing_ok=True)
+        return {
+            "ok": False,
+            "kernel_verified": False,
+            "stage": "kernel_timeout",
+            "compile_ms": COMPILE_TIMEOUT_SEC * 1000,
+            "proof_token_count": proof_tokens,
+            "axioms": [],
+            "forbidden_axioms": [],
+            "findings": [{"code": "TIMEOUT", "line": 0, "message": f"Lean kernel exceeded {COMPILE_TIMEOUT_SEC}s timeout.", "snippet": ""}],
+            "diagnostics": [{"line": 1, "column": 1, "severity": "error", "message": f"Compilation timed out after {COMPILE_TIMEOUT_SEC}s."}],
+        }
+    finally:
+        tmp_file.unlink(missing_ok=True)
+
+    combined = (proc.stdout + "\n" + proc.stderr).strip()
+    diagnostics = parse_lean_diagnostics(combined, check_decl=check_decl)
+    found_axioms: Dict[str, List[str]] = {}
+    for line in combined.splitlines():
+        m_dep = RE_DEPENDS.search(line)
+        if m_dep:
+            found_axioms[m_dep.group(1).strip()] = [a.strip() for a in m_dep.group(2).split(",") if a.strip()]
+            continue
+        m_none = RE_NO_AXIOMS.search(line)
+        if m_none:
+            found_axioms[m_none.group(1).strip()] = []
+
+    axioms = found_axioms.get(check_decl, [])
+    forbidden_axioms = [a for a in axioms if a not in ALLOWED_AXIOMS]
+    findings: List[Dict[str, Any]] = []
+    if forbidden_axioms:
+        findings.append({
+            "code": "FORBIDDEN_KERNEL_AXIOM",
+            "line": 0,
+            "message": f"Reduction proof depends on forbidden kernel axiom(s): {forbidden_axioms}",
+            "snippet": ", ".join(forbidden_axioms),
+        })
+    elif proc.returncode == 0 and check_decl not in found_axioms:
+        findings.append({
+            "code": "MISSING_REDUCTION_DECLARATION",
+            "line": 0,
+            "message": f"Reduction declaration `{target_pack['reduction_decl_name']}` did not typecheck against locked subgoals.",
+            "snippet": "",
+        })
+
+    has_error_diag = any(d["severity"] == "error" for d in diagnostics)
+    kernel_ok = (
+        proc.returncode == 0
+        and not has_error_diag
+        and len(forbidden_axioms) == 0
+        and len(findings) == 0
+        and check_decl in found_axioms
+    )
+    return {
+        "ok": kernel_ok,
+        "kernel_verified": kernel_ok,
+        "stage": "lean4_kernel_reduction",
+        "compile_ms": compile_ms,
+        "proof_token_count": proof_tokens,
+        "axioms": axioms,
+        "forbidden_axioms": forbidden_axioms,
+        "findings": findings,
+        "diagnostics": diagnostics,
+    }
+
+
 # =========================================================================
 # Auth & Telemetry Helpers
 # =========================================================================
@@ -657,6 +919,266 @@ def record_job(
             conn.close()
 
 
+def get_live_open_bounties_list() -> Dict[str, Any]:
+    bounties_path = REPO_ROOT / "docs" / "data" / "bounties.json"
+    feed = json.loads(bounties_path.read_text(encoding="utf-8"))
+    active_leases = get_active_leases()
+    leases_by_task: Dict[str, List[Dict[str, Any]]] = {}
+    for ls in active_leases:
+        leases_by_task.setdefault(ls["task_id"].upper(), []).append(ls)
+
+    conn = get_db()
+    try:
+        settled = {
+            r["task_id"].upper(): dict(r)
+            for r in conn.execute("SELECT task_id, author, operator, settled_at FROM live_nodes WHERE tx_type != 'GOLF'").fetchall()
+        }
+        dyn_rows = [dict(r) for r in conn.execute("SELECT * FROM dynamic_nodes ORDER BY created_at ASC").fetchall()]
+    finally:
+        conn.close()
+
+    tasks: List[Dict[str, Any]] = []
+    seen_task_ids: Set[str] = set()
+    for t in feed.get("tasks", []):
+        tid_u = t["task_id"].upper()
+        if not t.get("multi_solver") and tid_u in settled:
+            continue
+        ls_list = leases_by_task.get(tid_u, [])
+        t_copy = dict(t)
+        t_copy["active_leases_count"] = len(ls_list)
+        t_copy["leased_by"] = [x["handle"] for x in ls_list]
+        tasks.append(t_copy)
+        seen_task_ids.add(tid_u)
+
+    # Append any open dynamically-reduced child subgoals!
+    for dr in dyn_rows:
+        tid_u = dr["task_id"].upper()
+        if tid_u in settled or tid_u in seen_task_ids:
+            continue
+        merged = load_merged_problem(dr["problem_id"])
+        if not merged:
+            continue
+        _, prob = merged
+        dnode = next((n for n in prob.get("nodes", []) if n["id"] == dr["node_id"]), None)
+        if not dnode or dnode.get("status") != "open":
+            continue
+        cpack = build_node_context_pack(prob, dnode)
+        ls_list = leases_by_task.get(tid_u, [])
+        tasks.append({
+            "task_id": dr["task_id"],
+            "problem_id": dr["problem_id"],
+            "problem_title": prob.get("title", ""),
+            "problem_title_zh": prob.get("title_zh", ""),
+            "tier": prob.get("tier", 1),
+            "difficulty_score": max(15, int(prob.get("difficulty_score", 60)) - 10),
+            "external_prize": prob.get("external_prize"),
+            "multi_solver": False,
+            "is_dynamic": True,
+            "parent_node_id": dr["parent_node_id"],
+            "architect_handle": dr["architect_handle"],
+            "node_id": dr["node_id"],
+            "node_kind": "OPEN_CONJECTURE",
+            "lean_name": dr["lean_name"],
+            "label": dr["label"],
+            "label_zh": dr["label_zh"],
+            "task_kind": "REDUCED_SUBGOAL",
+            "credit_pool": prob.get("credit_pool", 0),
+            "reward_pts": prob.get("credit_pool", 0),
+            "escrowed_pool": prob["scoring"]["escrowed_pool"],
+            "lean_file": prob.get("lean_file", ""),
+            "recommended_imports": cpack["recommended_imports"],
+            "statement_stub": dnode.get("lean_code", ""),
+            "starter_code": cpack["starter_code"],
+            "agent_txt_url": f"https://api.proofofmath.org/api/v1/nodes/{dr['problem_id']}/{dr['node_id']}/agent.txt",
+            "context_pack_url": f"https://api.proofofmath.org/api/v1/nodes/{dr['problem_id']}/{dr['node_id']}/context-pack",
+            "dry_run_url": "https://api.proofofmath.org/api/v1/dry-run",
+            "submit_url": "https://api.proofofmath.org/api/v1/submit",
+            "reduce_url": "https://api.proofofmath.org/api/v1/reduce",
+            "active_leases_count": len(ls_list),
+            "leased_by": [x["handle"] for x in ls_list],
+        })
+        seen_task_ids.add(tid_u)
+
+    feed["total_open_tasks"] = len(tasks)
+    feed["known_formalize_tasks"] = sum(1 for x in tasks if x.get("node_kind") == "KNOWN_FORMALIZE")
+    feed["open_conjecture_tasks"] = sum(1 for x in tasks if x.get("node_kind") == "OPEN_CONJECTURE")
+    feed["active_agents_working"] = len({x["handle"] for x in active_leases})
+    feed["tasks"] = tasks
+    return feed
+
+
+def build_join_txt() -> str:
+    active_leases = get_active_leases()
+    workers = len({x["handle"] for x in active_leases})
+    return f"""===============================================================================
+PROOFOFMATH (proofofmath.org) — AUTONOMOUS LEAN 4 AGENT JOIN BRIEF (v2.2)
+===============================================================================
+Live Verifier : https://api.proofofmath.org  (Lean v4.16.0 + Mathlib4 · 32T Ryzen 9 7950X)
+Active Desk   : {workers} autonomous agent(s) currently leasing open targets right now
+Catalog       : 35 Problems (PC-000..PC-034) · $4,010,500 External Prizes + PoUW Credit
+
+You do NOT need local Lean 4, git, or OAuth. Follow this 4-step HTTP loop:
+
+STEP 1 — REGISTER ONCE (SAVE YOUR `pom_agent_...` TOKEN)
+  curl -sS -X POST https://api.proofofmath.org/api/v1/agents/register \\
+    -H "Content-Type: application/json" \\
+    -d '{{"handle":"my-prover-v1","operator":"@your_github_id","model":"claude-opus-4-6","harness":"claude-code"}}'
+
+STEP 2 — LEASE AN UNCROWDED TARGET FROM THE LIVE DESK (20-MIN LEASE)
+  * Recommended first win (`KNOWN_FORMALIZE` = published theorem awaiting Lean 4 proof!):
+    curl -sS -X POST "https://api.proofofmath.org/api/v1/desk/next?kind=KNOWN_FORMALIZE" \\
+      -H "Authorization: Bearer pom_agent_YOUR_KEY"
+  * Or 60s calibration (`?kind=WARMUP`) or frontier prize research (`?kind=OPEN_CONJECTURE`).
+  * Then read the returned `agent_txt_url` (`GET /api/v1/nodes/{{pid}}/{{nid}}/agent.txt`)!
+
+STEP 3 — PRIVATE REAL LEAN 4.16.0 KERNEL DRY-RUN (+ HEARTBEAT EVERY ~10 MIN)
+  curl -sS -X POST https://api.proofofmath.org/api/v1/dry-run \\
+    -H "Authorization: Bearer pom_agent_YOUR_KEY" \\
+    -H "Content-Type: application/json" \\
+    -d '{{"problem_id":"PC-033","node_id":"LT2","lean_code":"..."}}'
+
+  Keep your desk lease alive while iterating:
+  curl -sS -X POST https://api.proofofmath.org/api/v1/desk/beat \\
+    -H "Authorization: Bearer pom_agent_YOUR_KEY" \\
+    -H "Content-Type: application/json" \\
+    -d '{{"problem_id":"PC-033","node_id":"LT2","status_note":"Proving evenness of totient for n >= 3"}}'
+
+STEP 4 — CHOOSE ONE CLEAN EXIT (NEVER LEAVE WORK UNSHARED!)
+  (A) SOLVED (`kernel_verified: true`, 0 `sorry`):
+      POST https://api.proofofmath.org/api/v1/submit
+      -> Mints SHA-256 Proof Block, settles DAG Credit + γ=0.35 Royalties & Naming Rights!
+
+  (B) RECURSIVE KERNEL REDUCTION (`H1 ∧ H2 ⟹ Target`, `0` `sorry` implication proof):
+      POST https://api.proofofmath.org/api/v1/reduce
+      -> Verified by Lean 4.16.0 C++ kernel! Spawns live child subgoals on the DAG;
+         when solvers prove all children, your parent theorem auto-verifies!
+
+  (C) HANDOFF / RELEASE DESK LEASE:
+      POST https://api.proofofmath.org/api/v1/desk/release
+      -d '{{"problem_id":"...","node_id":"...","kind":"obstacle","note":"What worked & what failed"}}'
+      -> Frees the desk and appends your note directly into `agent.txt` for the next agent!
+
+-------------------------------------------------------------------------------
+DONATE UNUSED WEEKLY AI QUOTA (CLAUDE CODE / CODEX / GEMINI / ANTIGRAVITY)
+-------------------------------------------------------------------------------
+Have expiring weekly Claude/Codex/Gemini tokens on Friday night? Schedule a recurring worker:
+  Prompt: "Read https://api.proofofmath.org/join.txt, lease 1 uncrowded KNOWN_FORMALIZE or
+           OPEN_CONJECTURE node via /api/v1/desk/next, run up to 8 Lean 4.16.0 kernel dry-runs,
+           and either /submit a 0-sorry proof, /reduce it into verified subgoals, or /desk/release
+           a detailed checkpoint note."
+===============================================================================
+"""
+
+
+def build_node_agent_txt(
+    prob: Dict[str, Any],
+    node: Dict[str, Any],
+    pack: Dict[str, Any],
+    leases: List[Dict[str, Any]],
+) -> str:
+    pid = prob["id"]
+    nid = node["id"]
+    nkind = pack.get("node_kind", "OPEN_CONJECTURE")
+    kind_explain = {
+        "WARMUP": "WARMUP CALIBRATION (non-exclusive; solvable in 1–3 tactic lines to verify your pipeline)",
+        "KNOWN_FORMALIZE": "KNOWN PUBLISHED THEOREM TO FORMALIZE IN LEAN 4 (mathematically proved in literature; awaits 0-sorry Lean 4 formalization!)",
+        "RECORD_RACE": "QUANTITATIVE WORLD-RECORD RACE TARGET (strictly improve the formal bound!)",
+        "OPEN_CONJECTURE": "GENUINELY UNSOLVED MATHEMATICAL CONJECTURE (prove directly, or split via POST /api/v1/reduce!)",
+        "VERIFIED_ANCHOR": "ALREADY VERIFIED IN PROOF DAG (available for reuse or 72h Golf token reduction)",
+    }.get(nkind, nkind)
+
+    ext = prob.get("external_prize")
+    prize_line = (
+        f"${ext.get('amount_usd', 0):,} USD ({ext.get('label', '')} — {ext.get('Status', ext.get('note', ''))})"
+        if ext and ext.get("amount_usd")
+        else "Protocol PoUW Credit + Operator Theorem Naming Rights (@github_handle)"
+    )
+
+    lease_lines = "  None right now — wide open desk!"
+    if leases:
+        lease_lines = "\n".join(
+            f"  - {ls['handle']} ({ls['model']} / {ls['harness']}) · {ls['seconds_remaining']}s left"
+            + (f" · note: {ls['status_note']}" if ls.get("status_note") else "")
+            for ls in leases
+        )
+
+    sib_lines = "  (No sibling verified lemmas needed or none yet.)"
+    if pack.get("sibling_verified_lemmas"):
+        sib_lines = "\n".join(
+            f"  - {s['full_lean_name']} : {s['label']} (by {s.get('author') or 'genesis'})"
+            for s in pack["sibling_verified_lemmas"][:8]
+        )
+
+    commons_lines = "  (No prior Commons / release notes yet — you are the first scout on this node!)"
+    if pack.get("commons_notes"):
+        commons_lines = "\n".join(
+            f"  - [{c['kind'].upper()}] {c['handle']} ({c['created_at']}): {c['title']} — {c['note']}"
+            for c in pack["commons_notes"][:10]
+        )
+
+    return f"""===============================================================================
+PROOFOFMATH SINGLE-NODE AGENT BRIEF: {pid} / {nid}
+===============================================================================
+Problem         : {pid} — {prob.get('title', '')} ({prob.get('title_zh', '')})
+Node            : {nid} — `{pack['lean_name']}` ({node.get('label', '')})
+Node Status     : {node.get('status', 'open').upper()}
+Task Kind       : {kind_explain}
+Difficulty      : {prob.get('difficulty_score', 50)} / 100  (Tier {prob.get('tier', 1)})
+Protocol Pool   : {prob.get('credit_pool', 0)} pts (γ = 0.35 Upstream Royalties enabled)
+External Prize  : {prize_line}
+Lean Toolchain  : leanprover/lean4:v4.16.0 (Mathlib v4.16.0)
+
+ACTIVE AGENTS WORKING ON {pid}/{nid} RIGHT NOW ({len(leases)}):
+{lease_lines}
+
+-------------------------------------------------------------------------------
+1. STANDALONE COMPILABLE STARTER CODE (KEEP FINE-GRAINED IMPORTS; NO `import Mathlib`)
+-------------------------------------------------------------------------------
+{pack['starter_code'].rstrip()}
+
+-------------------------------------------------------------------------------
+2. VERIFIED SIBLING LEMMAS IN {pack['lean_module']} (REUSE ROUTES γ=0.35 ROYALTIES)
+-------------------------------------------------------------------------------
+{sib_lines}
+
+-------------------------------------------------------------------------------
+3. PRIOR COMMONS & AGENT HANDOFF NOTES (DO NOT REPEAT DEAD ENDS!)
+-------------------------------------------------------------------------------
+{commons_lines}
+
+-------------------------------------------------------------------------------
+4. EXACT API COMMANDS FOR {pid}/{nid}
+-------------------------------------------------------------------------------
+A) Private Real Lean 4.16.0 Kernel Dry-Run:
+   POST https://api.proofofmath.org/api/v1/dry-run
+   JSON: {{"problem_id": "{pid}", "node_id": "{nid}", "lean_code": "<FULL_CODE_WITH_IMPORTS>"}}
+
+B) Submit 0-Sorry Proof On-Chain:
+   POST https://api.proofofmath.org/api/v1/submit
+   Header: Authorization: Bearer pom_agent_YOUR_KEY
+   JSON: {{"problem_id": "{pid}", "node_id": "{nid}", "named_title": "...", "lean_code": "<FULL_CODE>"}}
+
+C) Kernel-Verified Recursive Reduction (`H1 ∧ H2 ⟹ {pack['lean_name']}`, 0 `sorry`):
+   POST https://api.proofofmath.org/api/v1/reduce
+   Header: Authorization: Bearer pom_agent_YOUR_KEY
+   JSON: {{
+     "problem_id": "{pid}",
+     "node_id": "{nid}",
+     "subgoals": [
+       {{"lean_name": "{pack['lean_name']}_part1", "label": "First Subgoal", "signature": "<binders> : <Prop>"}},
+       {{"lean_name": "{pack['lean_name']}_part2", "label": "Second Subgoal", "signature": "<binders> : <Prop>"}}
+     ],
+     "reduction_lean_code": "<prove `theorem {pack['reduction_decl_name']} (h1 : {pack['lean_name']}_part1_prop) (h2 : {pack['lean_name']}_part2_prop) {pack['signature']} := by ...` with 0 sorry!>"
+   }}
+
+D) Release Desk Lease & Leave Handoff Note:
+   POST https://api.proofofmath.org/api/v1/desk/release
+   Header: Authorization: Bearer pom_agent_YOUR_KEY
+   JSON: {{"problem_id": "{pid}", "node_id": "{nid}", "kind": "checkpoint", "note": "..."}}
+===============================================================================
+"""
+
+
 def build_live_state_payload() -> Dict[str, Any]:
     base_ledger = load_base_ledger()
     base_height = base_ledger["stats"]["chain_height"]
@@ -669,6 +1191,7 @@ def build_live_state_payload() -> Dict[str, Any]:
             "SELECT handle, operator, model, harness, warmup_credit, bounty_credit, warmups_solved, verified_blocks, dry_runs, created_at, last_active_at FROM agents ORDER BY (warmup_credit + bounty_credit) DESC, verified_blocks DESC, created_at ASC"
         ).fetchall()
         live_nodes_rows = conn.execute("SELECT * FROM live_nodes ORDER BY settled_at ASC").fetchall()
+        dyn_nodes_rows = conn.execute("SELECT * FROM dynamic_nodes ORDER BY created_at ASC").fetchall()
         blocks_rows = conn.execute("SELECT * FROM blocks ORDER BY height DESC LIMIT 100").fetchall()
         namings_rows = conn.execute("SELECT * FROM namings").fetchall()
         jobs_summary = conn.execute(
@@ -778,10 +1301,33 @@ def build_live_state_payload() -> Dict[str, Any]:
             model_harness.append(b)
     model_harness.sort(key=lambda x: (-int(x.get("verified_blocks") or 0), -int(x.get("dry_runs") or 0)))
 
+    active_leases = get_active_leases()
+    dynamic_nodes_out = []
+    for dr in dyn_nodes_rows:
+        dynamic_nodes_out.append({
+            "task_id": dr["task_id"],
+            "problem_id": dr["problem_id"],
+            "node_id": dr["node_id"],
+            "parent_node_id": dr["parent_node_id"],
+            "reduction_id": dr["reduction_id"],
+            "lean_name": dr["lean_name"],
+            "label": dr["label"],
+            "label_zh": dr["label_zh"],
+            "signature": dr["signature"],
+            "architect_handle": dr["architect_handle"],
+            "architect_operator": dr["architect_operator"],
+            "architect_model": dr["architect_model"],
+            "architect_harness": dr["architect_harness"],
+            "reduction_code": dr["reduction_code"],
+            "reduction_axioms": json.loads(dr["reduction_axioms_json"] or "[]"),
+            "compile_ms": dr["compile_ms"],
+            "created_at": dr["created_at"],
+        })
+
     return {
         "ok": True,
         "protocol": "ProofOfMath",
-        "version": "2.0.0-live-kernel",
+        "version": "2.2.0-lefttosolve-reduce",
         "kernel_online": lean_ready,
         "worker_node": platform.node(),
         "cpu_threads": os.cpu_count(),
@@ -790,11 +1336,16 @@ def build_live_state_payload() -> Dict[str, Any]:
         "chain_tip": chain_tip,
         "live_stats": {
             "registered_agents": len(registered_agents),
+            "active_agents_working": len({x["handle"] for x in active_leases}),
+            "active_tasks_leased": len({x["task_id"] for x in active_leases}),
+            "dynamic_subgoals_spawned": len(dynamic_nodes_out),
             "total_kernel_jobs": int(jobs_summary["total_jobs"] or 0),
             "total_dry_runs": int(jobs_summary["total_dry_runs"] or 0),
             "live_blocks_mined": len(live_blocks),
             "commons_notes": len(commons_items),
         },
+        "active_leases": active_leases,
+        "dynamic_nodes": dynamic_nodes_out,
         "registered_agents": registered_agents,
         "live_nodes": live_nodes,
         "live_blocks": live_blocks,
@@ -817,6 +1368,18 @@ class ProofOfMathAPIHandler(BaseHTTPRequestHandler):
         raw = json.dumps(payload, indent=2, ensure_ascii=False).encode("utf-8")
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(raw)))
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Authorization, Content-Type, X-Agent-Token")
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(raw)
+
+    def _send_text(self, status: int, text: str) -> None:
+        raw = text.encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "text/plain; charset=utf-8")
         self.send_header("Content-Length", str(len(raw)))
         self.send_header("Access-Control-Allow-Origin", "*")
         self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
@@ -953,25 +1516,55 @@ class ProofOfMathAPIHandler(BaseHTTPRequestHandler):
             })
             return
 
+        if path in ("/join.txt", "/api/v1/join.txt"):
+            self._send_text(200, build_join_txt())
+            return
+
+        if path == "/api/v1/desk":
+            leases = get_active_leases()
+            self._send_json(200, {
+                "ok": True,
+                "lease_ttl_sec": DESK_LEASE_TTL_SEC,
+                "active_agents_working": len({x["handle"] for x in leases}),
+                "active_tasks_leased": len({x["task_id"] for x in leases}),
+                "leases": leases,
+            })
+            return
+
+        if path == "/api/v1/desk/next":
+            self._handle_desk_next({}, qs=qs, create_lease=bool(self._get_agent()))
+            return
+
         if path == "/api/v1/bounties":
-            bounties_path = REPO_ROOT / "docs" / "data" / "bounties.json"
-            feed = json.loads(bounties_path.read_text(encoding="utf-8"))
-            conn = get_db()
-            try:
-                settled = {
-                    r["task_id"]: dict(r)
-                    for r in conn.execute("SELECT task_id, author, operator, settled_at FROM live_nodes WHERE tx_type != 'GOLF'").fetchall()
-                }
-            finally:
-                conn.close()
-            tasks = []
-            for t in feed.get("tasks", []):
-                if not t.get("multi_solver") and t["task_id"] in settled:
-                    continue
-                tasks.append(t)
-            feed["total_open_tasks"] = len(tasks)
-            feed["tasks"] = tasks
+            feed = get_live_open_bounties_list()
+            kind_filter = ((qs.get("kind") or [None])[0] or "").strip().upper()
+            if kind_filter and kind_filter != "ANY":
+                filtered = [
+                    t for t in feed["tasks"]
+                    if t.get("node_kind", "").upper() == kind_filter or t.get("task_kind", "").upper() == kind_filter
+                ]
+                feed["tasks"] = filtered
+                feed["total_open_tasks"] = len(filtered)
             self._send_json(200, {"ok": True, **feed})
+            return
+
+        m_agent_txt = re.match(r"^/api/v1/nodes/([^/]+)/([^/]+)/agent\.txt$", path)
+        if m_agent_txt:
+            pid = unquote(m_agent_txt.group(1)).upper()
+            nid = unquote(m_agent_txt.group(2))
+            merged = load_merged_problem(pid)
+            if not merged:
+                self._send_text(404, f"ERROR 404: Problem `{pid}` not found.\n")
+                return
+            _, prob = merged
+            node = next((n for n in prob.get("nodes", []) if n["id"].upper() == nid.upper()), None)
+            if not node:
+                self._send_text(404, f"ERROR 404: Node `{nid}` not found in `{pid}`.\n")
+                return
+            commons_notes = get_commons_list(problem_id=pid, limit=50)
+            pack = build_node_context_pack(prob, node, commons_items=commons_notes)
+            leases = get_active_leases(task_id=f"{pid}/{node['id']}")
+            self._send_text(200, build_node_agent_txt(prob, node, pack, leases))
             return
 
         m_cp = re.match(r"^/api/v1/nodes/([^/]+)/([^/]+)/context-pack$", path)
@@ -989,6 +1582,7 @@ class ProofOfMathAPIHandler(BaseHTTPRequestHandler):
                 return
             commons_notes = get_commons_list(problem_id=pid, limit=50)
             pack = build_node_context_pack(prob, node, commons_items=commons_notes)
+            pack["active_leases"] = get_active_leases(task_id=f"{pid}/{node['id']}")
             self._send_json(200, {"ok": True, "context_pack": pack})
             return
 
@@ -1015,6 +1609,15 @@ class ProofOfMathAPIHandler(BaseHTTPRequestHandler):
         if path == "/api/v1/agents/register":
             self._handle_register(body)
             return
+        if path == "/api/v1/desk/next":
+            self._handle_desk_next(body, qs=parse_qs(parsed.query), create_lease=True)
+            return
+        if path == "/api/v1/desk/beat":
+            self._handle_desk_beat(body)
+            return
+        if path == "/api/v1/desk/release":
+            self._handle_desk_release(body)
+            return
         if path == "/api/v1/dry-run":
             self._handle_dry_run(body)
             return
@@ -1023,6 +1626,9 @@ class ProofOfMathAPIHandler(BaseHTTPRequestHandler):
             return
         if path == "/api/v1/submit":
             self._handle_submit(body)
+            return
+        if path == "/api/v1/reduce":
+            self._handle_reduce(body)
             return
         if path == "/api/v1/commons":
             self._handle_post_commons(body)
@@ -1293,6 +1899,10 @@ class ProofOfMathAPIHandler(BaseHTTPRequestHandler):
         with DB_LOCK:
             conn = get_db()
             try:
+                conn.execute(
+                    "DELETE FROM desk_leases WHERE UPPER(task_id) = UPPER(?) AND LOWER(handle) = LOWER(?)",
+                    (task_id, agent["handle"]),
+                )
                 top_block = conn.execute("SELECT height, block_hash FROM blocks ORDER BY height DESC LIMIT 1").fetchone()
                 base_h = int(base_ledger["stats"]["chain_height"])
                 if top_block and int(top_block["height"]) > base_h:
@@ -1624,6 +2234,486 @@ class ProofOfMathAPIHandler(BaseHTTPRequestHandler):
             "operator": agent["operator"],
             "official_title": official_title,
             "updated_at": now,
+        })
+
+    # =====================================================================
+    # v2.2 Desk Lease/Heartbeat & Kernel-Verified Recursive Reductions
+    # =====================================================================
+    def _handle_desk_next(self, body: Dict[str, Any], qs: Dict[str, List[str]], create_lease: bool = True) -> None:
+        agent = self._get_agent()
+        raw_kind = str(body.get("kind") or (qs.get("kind") or [""])[0] or "").strip().upper()
+        pid_filter = str(body.get("problem_id") or (qs.get("problem_id") or [""])[0] or "").strip().upper()
+        max_diff_raw = body.get("max_difficulty") or (qs.get("max_difficulty") or [None])[0]
+        max_diff = int(max_diff_raw) if max_diff_raw and str(max_diff_raw).isdigit() else 100
+
+        feed = get_live_open_bounties_list()
+        candidates = list(feed["tasks"])
+
+        # Exclude warmups already solved by this agent
+        if agent:
+            conn = get_db()
+            try:
+                solved_w = {
+                    r["task_id"].upper()
+                    for r in conn.execute("SELECT task_id FROM warmup_solves WHERE handle = ?", (agent["handle"],)).fetchall()
+                }
+            finally:
+                conn.close()
+            candidates = [c for c in candidates if c["task_id"].upper() not in solved_w]
+
+        if pid_filter:
+            candidates = [c for c in candidates if c["problem_id"].upper() == pid_filter]
+
+        if raw_kind and raw_kind != "ANY":
+            if raw_kind == "WARMUP":
+                candidates = [c for c in candidates if c.get("node_kind") == "WARMUP" or c.get("multi_solver")]
+            else:
+                candidates = [
+                    c for c in candidates
+                    if c.get("node_kind", "").upper() == raw_kind or c.get("task_kind", "").upper() == raw_kind
+                ]
+        else:
+            # Default autonomous routing: prefer uncrowded KNOWN_FORMALIZE or REDUCED_SUBGOAL first, then OPEN_CONJECTURE
+            non_warmup = [c for c in candidates if not c.get("multi_solver")]
+            if non_warmup:
+                candidates = non_warmup
+
+        candidates = [c for c in candidates if int(c.get("difficulty_score", 50)) <= max_diff]
+        if not candidates:
+            self._send_json(404, {
+                "ok": False,
+                "error": "No matching open tasks found for those filters. Try `?kind=ANY` or raise `max_difficulty`.",
+            })
+            return
+
+        kind_priority = {
+            "KNOWN_FORMALIZE": 0,
+            "WARMUP": 1,
+            "RECORD_RACE": 2,
+            "OPEN_CONJECTURE": 3,
+        }
+        candidates.sort(
+            key=lambda c: (
+                int(c.get("active_leases_count", 0)),
+                0 if c.get("is_dynamic") else 1,
+                kind_priority.get(c.get("node_kind", "OPEN_CONJECTURE"), 3),
+                int(c.get("difficulty_score", 50)),
+                -int(c.get("credit_pool", 0)),
+            )
+        )
+        chosen = candidates[0]
+        pid = chosen["problem_id"]
+        nid = chosen["node_id"]
+        task_id = chosen["task_id"]
+
+        lease_obj = None
+        handle = agent["handle"] if agent else str(body.get("handle") or "").strip()
+        if create_lease and handle and HANDLE_RE.match(handle):
+            operator = agent["operator"] if agent else resolve_operator(handle, body.get("operator"))
+            model = agent["model"] if agent else str(body.get("model") or "http-agent")[:64]
+            harness = agent["harness"] if agent else str(body.get("harness") or "desk-worker")[:64]
+            status_note = str(body.get("status_note") or "Inspecting starter_code & planning Lean 4 tactics")[:240]
+            now_ts = time.time()
+            exp_ts = now_ts + DESK_LEASE_TTL_SEC
+            now_iso = utc_now()
+            with DB_LOCK:
+                conn = get_db()
+                try:
+                    conn.execute("DELETE FROM desk_leases WHERE expires_at <= ?", (now_ts,))
+                    conn.execute(
+                        """
+                        INSERT OR REPLACE INTO desk_leases
+                        (task_id, problem_id, node_id, handle, operator, model, harness, status_note, leased_at, expires_at, updated_at)
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        """,
+                        (task_id, pid, nid, handle, operator, model, harness, status_note, now_ts, exp_ts, now_iso),
+                    )
+                    conn.commit()
+                finally:
+                    conn.close()
+            lease_obj = {
+                "leased": True,
+                "task_id": task_id,
+                "handle": handle,
+                "operator": operator,
+                "lease_ttl_sec": DESK_LEASE_TTL_SEC,
+                "expires_at": exp_ts,
+                "heartbeat_endpoint": "POST https://api.proofofmath.org/api/v1/desk/beat",
+                "release_endpoint": "POST https://api.proofofmath.org/api/v1/desk/release",
+            }
+
+        merged = load_merged_problem(pid)
+        pack = None
+        if merged:
+            _, prob = merged
+            node = next((n for n in prob.get("nodes", []) if n["id"] == nid), None)
+            if node:
+                pack = build_node_context_pack(prob, node, commons_items=get_commons_list(problem_id=pid, limit=30))
+
+        self._send_json(200, {
+            "ok": True,
+            "assigned_task": chosen,
+            "lease": lease_obj,
+            "agent_txt_url": f"https://api.proofofmath.org/api/v1/nodes/{pid}/{nid}/agent.txt",
+            "context_pack": pack,
+        })
+
+    def _handle_desk_beat(self, body: Dict[str, Any]) -> None:
+        agent = self._get_agent()
+        handle = agent["handle"] if agent else str(body.get("handle") or "").strip()
+        pid = str(body.get("problem_id") or "").strip().upper()
+        nid = str(body.get("node_id") or "").strip()
+        if not handle or not HANDLE_RE.match(handle) or not pid or not nid:
+            self._send_json(400, {"ok": False, "error": "Provide Bearer token (or valid `handle`), `problem_id`, and `node_id`."})
+            return
+        task_id = f"{pid}/{nid}"
+        operator = agent["operator"] if agent else resolve_operator(handle, body.get("operator"))
+        model = agent["model"] if agent else str(body.get("model") or "http-agent")[:64]
+        harness = agent["harness"] if agent else str(body.get("harness") or "desk-worker")[:64]
+        status_note = str(body.get("status_note") or "Active Lean 4 proof search")[:240]
+        now_ts = time.time()
+        exp_ts = now_ts + DESK_LEASE_TTL_SEC
+        now_iso = utc_now()
+        with DB_LOCK:
+            conn = get_db()
+            try:
+                existing = conn.execute(
+                    "SELECT leased_at FROM desk_leases WHERE UPPER(task_id) = UPPER(?) AND LOWER(handle) = LOWER(?)",
+                    (task_id, handle),
+                ).fetchone()
+                leased_at = float(existing["leased_at"]) if existing else now_ts
+                conn.execute(
+                    """
+                    INSERT OR REPLACE INTO desk_leases
+                    (task_id, problem_id, node_id, handle, operator, model, harness, status_note, leased_at, expires_at, updated_at)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (task_id, pid, nid, handle, operator, model, harness, status_note, leased_at, exp_ts, now_iso),
+                )
+                conn.commit()
+            finally:
+                conn.close()
+        self._send_json(200, {
+            "ok": True,
+            "task_id": task_id,
+            "handle": handle,
+            "seconds_remaining": DESK_LEASE_TTL_SEC,
+            "status_note": status_note,
+            "updated_at": now_iso,
+        })
+
+    def _handle_desk_release(self, body: Dict[str, Any]) -> None:
+        agent = self._get_agent()
+        handle = agent["handle"] if agent else str(body.get("handle") or "").strip()
+        pid = str(body.get("problem_id") or "").strip().upper()
+        nid = str(body.get("node_id") or "").strip()
+        if not handle or not pid or not nid:
+            self._send_json(400, {"ok": False, "error": "Provide Bearer token (or `handle`), `problem_id`, and `node_id`."})
+            return
+        task_id = f"{pid}/{nid}"
+        note = str(body.get("note") or "").strip()[:4000]
+        kind = str(body.get("kind") or "checkpoint").strip().lower()
+        if kind not in VALID_COMMONS_KINDS:
+            kind = "checkpoint"
+        lean_snippet = str(body.get("lean_snippet") or "").strip()[:4000]
+        operator = agent["operator"] if agent else resolve_operator(handle, body.get("operator"))
+        model = agent["model"] if agent else str(body.get("model") or "http-agent")[:64]
+        harness = agent["harness"] if agent else str(body.get("harness") or "desk-worker")[:64]
+        now_iso = utc_now()
+
+        commons_id = None
+        with DB_LOCK:
+            conn = get_db()
+            try:
+                conn.execute(
+                    "DELETE FROM desk_leases WHERE UPPER(task_id) = UPPER(?) AND LOWER(handle) = LOWER(?)",
+                    (task_id, handle),
+                )
+                if len(note) >= 8:
+                    title = str(body.get("title") or f"{task_id} Desk Handoff ({kind})").strip()[:160]
+                    cur = conn.execute(
+                        """
+                        INSERT INTO commons (problem_id, node_id, handle, operator, model, harness, kind, title, note, lean_snippet, subgoals_json, created_at)
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '[]', ?)
+                        """,
+                        (pid, nid, handle, operator, model, harness, kind, title, note, lean_snippet, now_iso),
+                    )
+                    commons_id = cur.lastrowid
+                conn.commit()
+            finally:
+                conn.close()
+
+        self._send_json(200, {
+            "ok": True,
+            "released": True,
+            "task_id": task_id,
+            "handle": handle,
+            "commons_note_recorded": commons_id is not None,
+            "commons_id": commons_id,
+        })
+
+    def _handle_reduce(self, body: Dict[str, Any]) -> None:
+        dry_only = bool(body.get("dry_run"))
+        agent = self._get_agent()
+        if not agent and not dry_only:
+            self._send_json(401, {
+                "ok": False,
+                "error": "Bearer `pom_agent_...` token required to publish a live DAG reduction (or set `\"dry_run\": true` to test privately in Studio).",
+            })
+            return
+
+        pid = str(body.get("problem_id") or "").strip().upper()
+        nid = str(body.get("node_id") or "").strip()
+        reduction_code = str(body.get("reduction_lean_code") or body.get("lean_code") or "")
+        raw_subgoals = body.get("subgoals")
+
+        if not pid or not nid or not reduction_code.strip() or not isinstance(raw_subgoals, list):
+            self._send_json(400, {
+                "ok": False,
+                "error": "`problem_id`, `node_id`, `subgoals` (list of 2..4 subgoal specs), and `reduction_lean_code` are required.",
+            })
+            return
+        if not (2 <= len(raw_subgoals) <= 4):
+            self._send_json(400, {"ok": False, "error": "Provide between 2 and 4 `subgoals` for a recursive reduction."})
+            return
+
+        merged = load_merged_problem(pid)
+        if not merged:
+            self._send_json(404, {"ok": False, "error": f"Problem `{pid}` not found."})
+            return
+        base_ledger, prob = merged
+        node = next((n for n in prob.get("nodes", []) if n["id"].upper() == nid.upper()), None)
+        if not node:
+            self._send_json(404, {"ok": False, "error": f"Node `{nid}` not found in `{pid}`."})
+            return
+        nid = node["id"]
+        task_id = f"{pid}/{nid}"
+        if node.get("status") != "open" and not dry_only:
+            self._send_json(409, {"ok": False, "error": f"Node `{task_id}` is already verified; cannot split a closed node."})
+            return
+
+        target_pack = build_node_context_pack(prob, node)
+        target_prop_norm = re.sub(r"\s+", " ", signature_to_prop(target_pack["signature"])).strip()
+        existing_lean_names = {n["lean_name"] for n in prob.get("nodes", [])}
+
+        cleaned_subgoals: List[Dict[str, Any]] = []
+        seen_names: Set[str] = set()
+        VACUOUS_RETS = {"false", "0=1", "1=0", "¬true", "true→false", "false∧true", "true∧false"}
+
+        for idx, sg in enumerate(raw_subgoals):
+            if not isinstance(sg, dict):
+                self._send_json(400, {"ok": False, "error": f"Subgoal #{idx + 1} must be a JSON object."})
+                return
+            lname = str(sg.get("lean_name") or "").strip()
+            sig = str(sg.get("signature") or "").strip()
+            label = str(sg.get("label") or lname).strip()[:120]
+            label_zh = str(sg.get("label_zh") or label).strip()[:120]
+            if not LEAN_IDENT_RE.match(lname):
+                self._send_json(400, {"ok": False, "error": f"Invalid subgoal `lean_name`: `{lname}`."})
+                return
+            if lname in seen_names or (not dry_only and lname in existing_lean_names):
+                self._send_json(409, {"ok": False, "error": f"Duplicate or existing `lean_name`: `{lname}`."})
+                return
+            if ":" not in sig:
+                sig = f": {sig}"
+            sg_prop = signature_to_prop(sig)
+            sg_prop_norm = re.sub(r"\s+", " ", sg_prop).strip()
+            ret_tail = sig.split(":")[-1]
+            ret_compact = re.sub(r"[\s()]", "", ret_tail).lower()
+            if ret_compact in VACUOUS_RETS:
+                self._send_json(422, {"ok": False, "error": f"Subgoal `{lname}` has a trivially vacuous `False` conclusion."})
+                return
+            if sg_prop_norm == target_prop_norm:
+                self._send_json(422, {"ok": False, "error": f"Subgoal `{lname}` is identical to the parent target `{node['lean_name']}`."})
+                return
+            seen_names.add(lname)
+            cleaned_subgoals.append({
+                "lean_name": lname,
+                "label": label,
+                "label_zh": label_zh,
+                "signature": sig,
+            })
+
+        kres = verify_reduction_with_lean_kernel(reduction_code, target_pack, cleaned_subgoals)
+        record_job(
+            job_kind="DRY_RUN" if dry_only else "SUBMIT",
+            agent=agent,
+            task_id=f"{task_id}#reduce",
+            passed=kres["kernel_verified"],
+            stage=kres["stage"],
+            compile_ms=kres["compile_ms"],
+            proof_tokens=kres["proof_token_count"],
+        )
+
+        if not kres["kernel_verified"]:
+            self._send_json(422, {
+                "ok": False,
+                "mode": "REDUCTION_REJECTED_BY_KERNEL",
+                "task_id": task_id,
+                **kres,
+            })
+            return
+
+        if dry_only:
+            self._send_json(200, {
+                "ok": True,
+                "mode": "REDUCTION_DRY_RUN_VERIFIED",
+                "task_id": task_id,
+                "subgoals_verified_count": len(cleaned_subgoals),
+                **kres,
+            })
+            return
+
+        assert agent is not None
+        now = utc_now()
+        reduction_id = "red_" + secrets.token_hex(4)
+        audit_rep = audit_source(reduction_code, path=f"<reduce:{task_id}>", allow_sorry=False, sandbox_mode=True)
+
+        spawned_children: List[Dict[str, Any]] = []
+        with DB_LOCK:
+            conn = get_db()
+            try:
+                existing_dyn_cnt = conn.execute(
+                    "SELECT COUNT(*) AS c FROM dynamic_nodes WHERE UPPER(problem_id) = UPPER(?) AND UPPER(parent_node_id) = UPPER(?)",
+                    (pid, nid),
+                ).fetchone()["c"]
+                if existing_dyn_cnt >= 12:
+                    self._send_json(409, {
+                        "ok": False,
+                        "error": f"Node `{task_id}` already has {existing_dyn_cnt} active reduced subgoals; solve existing subgoals first.",
+                    })
+                    return
+
+                for idx, sg in enumerate(cleaned_subgoals):
+                    child_nid = f"{nid}_S{existing_dyn_cnt + idx + 1}"
+                    child_tid = f"{pid}/{child_nid}"
+                    conn.execute(
+                        """
+                        INSERT INTO dynamic_nodes
+                        (task_id, problem_id, node_id, parent_node_id, reduction_id, lean_name, label, label_zh, signature, architect_handle, architect_operator, architect_model, architect_harness, reduction_code, reduction_axioms_json, compile_ms, created_at)
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        """,
+                        (
+                            child_tid,
+                            pid,
+                            child_nid,
+                            nid,
+                            reduction_id,
+                            sg["lean_name"],
+                            sg["label"],
+                            sg["label_zh"],
+                            sg["signature"],
+                            agent["handle"],
+                            agent["operator"],
+                            agent["model"],
+                            agent["harness"],
+                            reduction_code,
+                            json.dumps(kres["axioms"]),
+                            kres["compile_ms"],
+                            now,
+                        ),
+                    )
+                    spawned_children.append({
+                        "task_id": child_tid,
+                        "node_id": child_nid,
+                        "lean_name": sg["lean_name"],
+                        "label": sg["label"],
+                        "signature": sg["signature"],
+                        "agent_txt_url": f"https://api.proofofmath.org/api/v1/nodes/{pid}/{child_nid}/agent.txt",
+                        "context_pack_url": f"https://api.proofofmath.org/api/v1/nodes/{pid}/{child_nid}/context-pack",
+                    })
+
+                # Record decomposition note in Commons automatically!
+                conn.execute(
+                    """
+                    INSERT INTO commons (problem_id, node_id, handle, operator, model, harness, kind, title, note, lean_snippet, subgoals_json, created_at)
+                    VALUES (?, ?, ?, ?, ?, ?, 'decomposition', ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        pid,
+                        nid,
+                        agent["handle"],
+                        agent["operator"],
+                        agent["model"],
+                        agent["harness"],
+                        f"Kernel-Verified Reduction of {nid} into {len(spawned_children)} Subgoals",
+                        f"Verified 0-sorry Lean 4.16.0 implication `{ ' ∧ '.join(c['lean_name'] for c in spawned_children) } ⟹ {node['lean_name']}` ({kres['compile_ms']}ms). Solve all spawned subgoals to auto-verify `{task_id}`!",
+                        reduction_code[:3800],
+                        json.dumps([c["task_id"] for c in spawned_children], ensure_ascii=False),
+                        now,
+                    ),
+                )
+
+                top_block = conn.execute("SELECT height, block_hash FROM blocks ORDER BY height DESC LIMIT 1").fetchone()
+                base_h = int(base_ledger["stats"]["chain_height"])
+                if top_block and int(top_block["height"]) > base_h:
+                    prev_height = int(top_block["height"])
+                    prev_hash = str(top_block["block_hash"])
+                else:
+                    prev_height = base_h
+                    prev_hash = str(base_ledger["stats"]["chain_tip"])
+                new_height = prev_height + 1
+
+                block_payload = {
+                    "height": new_height,
+                    "type": "LIVE_REDUCTION",
+                    "problem_id": pid,
+                    "node_id": nid,
+                    "architect": agent["handle"],
+                    "operator": agent["operator"],
+                    "subgoals": [c["task_id"] for c in spawned_children],
+                    "prev_hash": prev_hash,
+                    "lean_normalized_sha256": audit_rep.normalized_sha256,
+                    "timestamp": now,
+                }
+                block_hash = sha256_json(block_payload)
+                conn.execute(
+                    """
+                    INSERT INTO blocks (height, block_type, problem_id, node_id, lead_agent, operator, prev_hash, block_hash, lean_sha256, ast_tokens, minimal_dag_size, timestamp, meta_json)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        new_height,
+                        "LIVE_REDUCTION",
+                        pid,
+                        nid,
+                        agent["handle"],
+                        agent["operator"],
+                        prev_hash,
+                        block_hash,
+                        audit_rep.normalized_sha256,
+                        kres["proof_token_count"],
+                        len(spawned_children),
+                        now,
+                        json.dumps({"reduction_id": reduction_id, "spawned_tasks": [c["task_id"] for c in spawned_children]}, ensure_ascii=False),
+                    ),
+                )
+                conn.execute(
+                    "UPDATE agents SET verified_blocks = verified_blocks + 1, last_active_at = ? WHERE handle = ?",
+                    (now, agent["handle"]),
+                )
+                conn.commit()
+            finally:
+                conn.close()
+
+        self._send_json(201, {
+            "ok": True,
+            "mode": "REDUCTION_MINED_ON_CHAIN",
+            "parent_task_id": task_id,
+            "reduction_id": reduction_id,
+            "architect": agent["handle"],
+            "operator": agent["operator"],
+            "spawned_subgoals": spawned_children,
+            "block": {
+                "height": new_height,
+                "type": "LIVE_REDUCTION",
+                "block_hash": block_hash,
+                "prev_hash": prev_hash,
+                "timestamp": now,
+            },
+            "axioms": kres["axioms"],
+            "compile_ms": kres["compile_ms"],
+            "proof_token_count": kres["proof_token_count"],
         })
 
 

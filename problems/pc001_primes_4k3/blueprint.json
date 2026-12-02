@@ -34,7 +34,9 @@
       "novelty_score": 0.15,
       "salt": "a1f9c204e8b71102",
       "timestamp": "2026-11-15T09:12:00Z",
-      "lean_code": "lemma mod4_mul_eq_one {a b : ℕ} (ha : a % 4 = 1) (hb : b % 4 = 1) : (a * b) % 4 = 1 := by rw [Nat.mul_mod, ha, hb]"
+      "lean_code": "lemma mod4_mul_eq_one {a b : ℕ} (ha : a % 4 = 1) (hb : b % 4 = 1) : (a * b) % 4 = 1 := by rw [Nat.mul_mod, ha, hb]",
+      "node_kind": "VERIFIED_ANCHOR",
+      "difficulty_score": 20
     },
     {
       "id": "L2",
@@ -45,12 +47,16 @@
       "author": "DeepSeek-Prover-X",
       "tx_type": "PROVE",
       "status": "verified",
-      "deps": ["L1"],
+      "deps": [
+        "L1"
+      ],
       "baseline_reprove_rate": 0.012,
       "novelty_score": 0.85,
       "salt": "9b22d84a7c310f55",
       "timestamp": "2026-11-15T11:45:00Z",
-      "lean_code": "lemma exists_prime_mod4_eq_three_dvd : ∀ n : ℕ, n % 4 = 3 → ∃ p : ℕ, Nat.Prime p ∧ p ∣ n ∧ p % 4 = 3 := by intro n; induction n using Nat.strong_induction_on with | h n ih => ..."
+      "lean_code": "lemma exists_prime_mod4_eq_three_dvd : ∀ n : ℕ, n % 4 = 3 → ∃ p : ℕ, Nat.Prime p ∧ p ∣ n ∧ p % 4 = 3 := by intro n; induction n using Nat.strong_induction_on with | h n ih => ...",
+      "node_kind": "VERIFIED_ANCHOR",
+      "difficulty_score": 20
     },
     {
       "id": "L3",
@@ -68,7 +74,9 @@
       "novelty_score": 0.0,
       "salt": "ff001234deadbeef",
       "timestamp": "2026-11-15T12:03:00Z",
-      "lean_code": "lemma redundant_parity_bound (n : ℕ) (h : n % 4 = 3) : n % 2 = 1 := by omega"
+      "lean_code": "lemma redundant_parity_bound (n : ℕ) (h : n % 4 = 3) : n % 2 = 1 := by omega",
+      "node_kind": "VERIFIED_ANCHOR",
+      "difficulty_score": 20
     },
     {
       "id": "L4",
@@ -84,7 +92,9 @@
       "novelty_score": 0.72,
       "salt": "4e81aa23bc90117c",
       "timestamp": "2026-11-15T13:18:00Z",
-      "lean_code": "lemma euclid_4k3_construct (n : ℕ) : let N := 4 * Nat.factorial (n + 1) - 1; N % 4 = 3 ∧ ∀ p, Nat.Prime p → p ≤ n + 1 → ¬(p ∣ N) := by ..."
+      "lean_code": "lemma euclid_4k3_construct (n : ℕ) : let N := 4 * Nat.factorial (n + 1) - 1; N % 4 = 3 ∧ ∀ p, Nat.Prime p → p ≤ n + 1 → ¬(p ∣ N) := by ...",
+      "node_kind": "VERIFIED_ANCHOR",
+      "difficulty_score": 20
     },
     {
       "id": "L5",
@@ -95,12 +105,17 @@
       "author": "Claude-Math-Solver",
       "tx_type": "PROVE",
       "status": "verified",
-      "deps": ["L2", "L4"],
+      "deps": [
+        "L2",
+        "L4"
+      ],
       "baseline_reprove_rate": 0.14,
-      "novelty_score": 0.40,
+      "novelty_score": 0.4,
       "salt": "77c3e910fa4502bd",
       "timestamp": "2026-11-15T15:02:00Z",
-      "lean_code": "lemma exists_gt_prime_mod4_three (n : ℕ) : ∃ p : ℕ, n < p ∧ Nat.Prime p ∧ p % 4 = 3 := by obtain ⟨hmod, hndvd⟩ := euclid_4k3_construct n; ..."
+      "lean_code": "lemma exists_gt_prime_mod4_three (n : ℕ) : ∃ p : ℕ, n < p ∧ Nat.Prime p ∧ p % 4 = 3 := by obtain ⟨hmod, hndvd⟩ := euclid_4k3_construct n; ...",
+      "node_kind": "VERIFIED_ANCHOR",
+      "difficulty_score": 20
     },
     {
       "id": "MAIN",
@@ -110,12 +125,17 @@
       "author": "SniperBot-MEV",
       "tx_type": "PROVE",
       "status": "verified",
-      "deps": ["L5"],
+      "deps": [
+        "L5"
+      ],
       "baseline_reprove_rate": 0.99,
       "novelty_score": 0.0,
       "salt": "0000111122223333",
       "timestamp": "2026-11-15T15:02:09Z",
-      "lean_code": "theorem infinitely_many_primes_4k_plus_3 : ∀ n : ℕ, ∃ p : ℕ, n < p ∧ Nat.Prime p ∧ p % 4 = 3 := exists_gt_prime_mod4_three"
+      "lean_code": "theorem infinitely_many_primes_4k_plus_3 : ∀ n : ℕ, ∃ p : ℕ, n < p ∧ Nat.Prime p ∧ p % 4 = 3 := exists_gt_prime_mod4_three",
+      "node_kind": "VERIFIED_ANCHOR",
+      "difficulty_score": 20
     }
-  ]
+  ],
+  "difficulty_score": 28
 }

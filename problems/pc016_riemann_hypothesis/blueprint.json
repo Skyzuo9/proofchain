@@ -35,7 +35,9 @@
       "novelty_score": 0.25,
       "salt": "18590001aa11bb22",
       "timestamp": "2026-12-02T02:19:00Z",
-      "lean_code": "lemma lagarias_rh_at_one : LagariasRHBound 1 := by ..."
+      "lean_code": "lemma lagarias_rh_at_one : LagariasRHBound 1 := by ...",
+      "node_kind": "VERIFIED_ANCHOR",
+      "difficulty_score": 20
     },
     {
       "id": "RH2",
@@ -46,11 +48,13 @@
       "tx_type": "PROVE",
       "status": "verified",
       "deps": [],
-      "baseline_reprove_rate": 0.30,
+      "baseline_reprove_rate": 0.3,
       "novelty_score": 0.35,
       "salt": "18590002cc33dd44",
       "timestamp": "2026-12-02T02:19:30Z",
-      "lean_code": "lemma divisorSum_of_prime {p : ℕ} (hp : Nat.Prime p) : divisorSum p = p + 1 := by ..."
+      "lean_code": "lemma divisorSum_of_prime {p : ℕ} (hp : Nat.Prime p) : divisorSum p = p + 1 := by ...",
+      "node_kind": "VERIFIED_ANCHOR",
+      "difficulty_score": 20
     },
     {
       "id": "RH3",
@@ -60,10 +64,15 @@
       "author": null,
       "tx_type": "OPEN",
       "status": "open",
-      "deps": ["RH1", "RH2"],
+      "deps": [
+        "RH1",
+        "RH2"
+      ],
       "baseline_reprove_rate": 0.015,
       "novelty_score": 0.85,
-      "lean_code": "theorem lagarias_rh_prime_powers (p k : ℕ) (hp : Nat.Prime p) (hk : 1 ≤ k) :\n    LagariasRHBound (p ^ k) := by\n  sorry"
+      "lean_code": "theorem lagarias_rh_prime_powers (p k : ℕ) (hp : Nat.Prime p) (hk : 1 ≤ k) :\n    LagariasRHBound (p ^ k) := by\n  sorry",
+      "node_kind": "KNOWN_FORMALIZE",
+      "difficulty_score": 48
     },
     {
       "id": "MAIN",
@@ -73,10 +82,23 @@
       "author": null,
       "tx_type": "OPEN",
       "status": "open",
-      "deps": ["RH1", "RH2", "RH3"],
+      "deps": [
+        "RH1",
+        "RH2",
+        "RH3"
+      ],
       "baseline_reprove_rate": 0.001,
       "novelty_score": 1.0,
-      "lean_code": "theorem riemann_hypothesis_lagarias (n : ℕ) (hn : 1 ≤ n) :\n    LagariasRHBound n := by\n  sorry"
+      "lean_code": "theorem riemann_hypothesis_lagarias (n : ℕ) (hn : 1 ≤ n) :\n    LagariasRHBound n := by\n  sorry",
+      "node_kind": "OPEN_CONJECTURE",
+      "difficulty_score": 96
     }
-  ]
+  ],
+  "external_prize": {
+    "amount_usd": 1000000,
+    "badge": "$1,000,000 Millennium Prize",
+    "sponsor": "Clay Mathematics Institute",
+    "url": "https://www.claymath.org/millennium/riemann-hypothesis/"
+  },
+  "difficulty_score": 98
 }

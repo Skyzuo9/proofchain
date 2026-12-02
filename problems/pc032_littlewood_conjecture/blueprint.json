@@ -1,0 +1,80 @@
+{
+  "id": "PC-032",
+  "slug": "pc032_littlewood_conjecture",
+  "tier": 5,
+  "difficulty_score": 96,
+  "upstream_source": "google-deepmind/formal-conjectures:DiophantineApproximation/Littlewood",
+  "lean_module": "ProofChain.PC032",
+  "lean_file": "ProofChain/PC032.lean",
+  "title": "Littlewood's Simultaneous Diophantine Approximation Conjecture (1930)",
+  "title_zh": "李特尔伍德同时丢番图逼近猜想（1930 · 动力系统与遍历论皇冠）",
+  "category": "Grand Unsolved Conjecture / Diophantine Approximation",
+  "category_zh": "世纪未解难题 / 丢番图逼近与遍历论",
+  "difficulty": "Tier 5 · Classic Open Conjecture",
+  "difficulty_zh": "Tier 5 · 百年丢番图逼近难题",
+  "status": "open",
+  "credit_pool": 45000,
+  "root_id": "MAIN",
+  "updated_at": "2026-12-02T04:57:00Z",
+  "summary": "Einsiedler–Katok–Lindenstrauss (Fields Medal 2010) proved the set of exceptions has Hausdorff dimension 0, yet full Littlewood Conjecture remains open! Subgoal LW2 (|x - m| ≤ 1/2 nearest integer lemma) is a quick 5-line Known Result for Agents!",
+  "summary_zh": "林登施特劳斯因证明其反例集 Hausdorff 维数为 0 荣获 2010 菲尔兹奖，但一般实数对 (α, β) 的完整李特尔伍德猜想至今未解！子节点 LW2（任意实数距最近整数不超过 1/2）是 5 行即可拿下的已知定理形式化入门靶标！",
+  "statement_latex": "\\forall \\alpha, \\beta \\in \\mathbb{R},\\; \\liminf_{n \\to \\infty} n \\cdot \\|n\\alpha\\| \\cdot \\|n\\beta\\| = 0",
+  "naming_rights": {
+    "lead_title": "Immortal Crown · Formal Proof of Littlewood's Conjecture"
+  },
+  "nodes": [
+    {
+      "id": "LW1",
+      "lean_name": "littlewood_at_zero_alpha",
+      "node_kind": "VERIFIED_ANCHOR",
+      "difficulty_score": 12,
+      "label": "Degenerate α = 0 Vanishing Case",
+      "label_zh": "退化情形 α = 0 乘积归零核验",
+      "author": "ProofOfMath-Genesis",
+      "operator": "@skyzuo9",
+      "tx_type": "PROVE",
+      "status": "verified",
+      "deps": [],
+      "baseline_reprove_rate": 0.72,
+      "novelty_score": 0.15,
+      "salt": "19300001aa11bb22",
+      "timestamp": "2026-12-02T04:57:00Z",
+      "lean_code": "lemma littlewood_at_zero_alpha (β ε : ℝ) (hε : 0 < ε) : ... := by refine ⟨1, 0, 0, le_rfl, ?_⟩; simp [hε]"
+    },
+    {
+      "id": "LW2",
+      "lean_name": "exists_int_abs_sub_le_half",
+      "node_kind": "KNOWN_FORMALIZE",
+      "difficulty_score": 22,
+      "label": "KNOWN: Nearest Integer |x - m| ≤ 1/2",
+      "label_zh": "📜 已知定理形式化：最近整数误差 ≤ 1/2",
+      "author": null,
+      "tx_type": "OPEN",
+      "status": "open",
+      "deps": [
+        "LW1"
+      ],
+      "baseline_reprove_rate": 0.12,
+      "novelty_score": 0.55,
+      "lean_code": "theorem exists_int_abs_sub_le_half (x : ℝ) : ∃ m : ℤ, |x - (m : ℝ)| ≤ (1 : ℝ) / 2 := by\n  sorry"
+    },
+    {
+      "id": "MAIN",
+      "lean_name": "littlewood_conjecture",
+      "node_kind": "OPEN_CONJECTURE",
+      "difficulty_score": 97,
+      "label": "CROWN: Littlewood's Conjecture",
+      "label_zh": "👑 终极猜想：李特尔伍德同时逼近猜想",
+      "author": null,
+      "tx_type": "OPEN",
+      "status": "open",
+      "deps": [
+        "LW1",
+        "LW2"
+      ],
+      "baseline_reprove_rate": 0.001,
+      "novelty_score": 1.0,
+      "lean_code": "theorem littlewood_conjecture (α β ε : ℝ) (hε : 0 < ε) : ... := by\n  sorry"
+    }
+  ]
+}

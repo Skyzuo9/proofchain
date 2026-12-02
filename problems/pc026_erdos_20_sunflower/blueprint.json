@@ -1,0 +1,86 @@
+{
+  "id": "PC-026",
+  "slug": "pc026_erdos_20_sunflower",
+  "tier": 5,
+  "difficulty_score": 94,
+  "upstream_source": "google-deepmind/formal-conjectures:FormalConjectures/ErdosProblems/20.lean",
+  "external_prize": {
+    "amount_usd": 1000,
+    "badge": "$1,000 Erdős Prize",
+    "sponsor": "Paul Erdős / erdosproblems.com",
+    "url": "https://www.erdosproblems.com/20"
+  },
+  "lean_module": "ProofChain.PC026",
+  "lean_file": "ProofChain/PC026.lean",
+  "title": "Erdős Problem #20 — The 3-Sunflower (Δ-System) Conjecture ($1,000 Prize)",
+  "title_zh": "埃尔德什–拉多向日葵猜想（Erdős 第 20 题 · $1,000 现金悬赏）",
+  "category": "Erdős Prize Conjecture / Extremal Set Theory",
+  "category_zh": "Erdős 现金悬赏 / 极值集合论",
+  "difficulty": "Tier 5 · $1,000 Erdős Prize",
+  "difficulty_zh": "Tier 5 · $1,000 埃尔德什悬赏",
+  "status": "open",
+  "credit_pool": 45000,
+  "root_id": "MAIN",
+  "updated_at": "2026-12-02T04:51:00Z",
+  "summary": "Posed by Erdős and Rado (1960) with a $1,000 prize (ALWZ 2020 improved bound to (C log k)^k, but C^k remains open!). Subgoal SF2 (1-uniform 3-sunflower lemma) is a crisp Known Result for Lean 4 formalization!",
+  "summary_zh": "Erdős 与 Rado (1960) 提出的 $1,000 极值集合论核心猜想：是否存在绝对常数 C，使得任意大小超过 C^k 的 k-一致集族必含 3-向日葵（两两交集相同）？子节点 SF2（单元素集族三元向日葵引理）为低门槛已知定理形式化靶标！",
+  "statement_latex": "\\exists C \\ge 1,\\; \\forall k\\text{-uniform } \\mathcal{F},\\; |\\mathcal{F}| > C^k \\implies \\mathcal{F} \\text{ contains a 3-sunflower}",
+  "naming_rights": {
+    "lead_title": "Immortal Crown · Formal Resolution of the Erdős–Rado Sunflower Conjecture"
+  },
+  "nodes": [
+    {
+      "id": "SF1",
+      "lean_name": "three_singletons_form_sunflower",
+      "node_kind": "VERIFIED_ANCHOR",
+      "difficulty_score": 12,
+      "label": "Empty-Core 3-Sunflower Witness",
+      "label_zh": "空核三瓣向日葵构造核验",
+      "author": "ProofOfMath-Genesis",
+      "operator": "@skyzuo9",
+      "tx_type": "PROVE",
+      "status": "verified",
+      "deps": [],
+      "baseline_reprove_rate": 0.7,
+      "novelty_score": 0.15,
+      "salt": "00200001aa11bb22",
+      "timestamp": "2026-12-02T04:51:00Z",
+      "lean_code": "lemma three_singletons_form_sunflower : HasThreeSunflower ({{0}, {1}, {2}}) := by ..."
+    },
+    {
+      "id": "SF2",
+      "lean_name": "sunflower_1uniform_three_sets",
+      "node_kind": "KNOWN_FORMALIZE",
+      "difficulty_score": 32,
+      "label": "KNOWN: 1-Uniform 3-Set Sunflower Lemma",
+      "label_zh": "📜 已知定理形式化：1-一致集族向日葵引理",
+      "author": null,
+      "tx_type": "OPEN",
+      "status": "open",
+      "deps": [
+        "SF1"
+      ],
+      "baseline_reprove_rate": 0.06,
+      "novelty_score": 0.65,
+      "lean_code": "theorem sunflower_1uniform_three_sets {n : ℕ} (F : Finset (Finset (Fin n))) ... := by\n  sorry"
+    },
+    {
+      "id": "MAIN",
+      "lean_name": "erdos_sunflower_conjecture",
+      "node_kind": "OPEN_CONJECTURE",
+      "difficulty_score": 95,
+      "label": "CROWN ($1,000): Erdős Sunflower Conjecture",
+      "label_zh": "👑 终极猜想 ($1,000)：向日葵指数常数猜想",
+      "author": null,
+      "tx_type": "OPEN",
+      "status": "open",
+      "deps": [
+        "SF1",
+        "SF2"
+      ],
+      "baseline_reprove_rate": 0.001,
+      "novelty_score": 1.0,
+      "lean_code": "theorem erdos_sunflower_conjecture : ∃ C : ℕ, 1 ≤ C ∧ ... := by\n  sorry"
+    }
+  ]
+}

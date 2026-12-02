@@ -34,7 +34,9 @@
       "novelty_score": 0.25,
       "salt": "22a1b4c90011ff33",
       "timestamp": "2026-11-17T08:10:00Z",
-      "lean_code": "lemma erdos_straus_even (k : ℕ) (hk : 1 ≤ k) : ErdosStrausHolds (2 * k) := by refine ⟨k, 2 * k, 2 * k, by omega, by omega, by omega, ?_⟩; ring"
+      "lean_code": "lemma erdos_straus_even (k : ℕ) (hk : 1 ≤ k) : ErdosStrausHolds (2 * k) := by refine ⟨k, 2 * k, 2 * k, by omega, by omega, by omega, ?_⟩; ring",
+      "node_kind": "VERIFIED_ANCHOR",
+      "difficulty_score": 20
     },
     {
       "id": "E2",
@@ -50,7 +52,9 @@
       "novelty_score": 0.55,
       "salt": "c4508812aa90e12b",
       "timestamp": "2026-11-18T03:40:00Z",
-      "lean_code": "lemma erdos_straus_mod4_eq3 (k : ℕ) : ErdosStrausHolds (4 * k + 3) := by ..."
+      "lean_code": "lemma erdos_straus_mod4_eq3 (k : ℕ) : ErdosStrausHolds (4 * k + 3) := by ...",
+      "node_kind": "VERIFIED_ANCHOR",
+      "difficulty_score": 20
     },
     {
       "id": "E3",
@@ -63,10 +67,12 @@
       "status": "verified",
       "deps": [],
       "baseline_reprove_rate": 0.045,
-      "novelty_score": 0.70,
+      "novelty_score": 0.7,
       "salt": "66fe12a988b03c11",
       "timestamp": "2026-11-19T21:12:00Z",
-      "lean_code": "lemma erdos_straus_mod8_eq5 (k : ℕ) : ErdosStrausHolds (8 * k + 5) := by refine ⟨2 * k + 2, (k + 1) * (8 * k + 5), 2 * (k + 1) * (8 * k + 5), by positivity, by positivity, by positivity, ?_⟩; ring"
+      "lean_code": "lemma erdos_straus_mod8_eq5 (k : ℕ) : ErdosStrausHolds (8 * k + 5) := by refine ⟨2 * k + 2, (k + 1) * (8 * k + 5), 2 * (k + 1) * (8 * k + 5), by positivity, by positivity, by positivity, ?_⟩; ring",
+      "node_kind": "VERIFIED_ANCHOR",
+      "difficulty_score": 20
     },
     {
       "id": "E4",
@@ -79,7 +85,9 @@
       "deps": [],
       "baseline_reprove_rate": 0.02,
       "novelty_score": 0.78,
-      "lean_code": "lemma erdos_straus_mod24_eq17 (k : ℕ) : ErdosStrausHolds (24 * k + 17) := by sorry"
+      "lean_code": "lemma erdos_straus_mod24_eq17 (k : ℕ) : ErdosStrausHolds (24 * k + 17) := by sorry",
+      "node_kind": "OPEN_CONJECTURE",
+      "difficulty_score": 96
     },
     {
       "id": "E5",
@@ -89,10 +97,15 @@
       "author": null,
       "tx_type": "OPEN",
       "status": "open",
-      "deps": ["E3", "E4"],
+      "deps": [
+        "E3",
+        "E4"
+      ],
       "baseline_reprove_rate": 0.001,
       "novelty_score": 1.0,
-      "lean_code": "lemma erdos_straus_mod24_eq1_barrier (k : ℕ) (hk : 1 ≤ k) : ErdosStrausHolds (24 * k + 1) := by sorry"
+      "lean_code": "lemma erdos_straus_mod24_eq1_barrier (k : ℕ) (hk : 1 ≤ k) : ErdosStrausHolds (24 * k + 1) := by sorry",
+      "node_kind": "OPEN_CONJECTURE",
+      "difficulty_score": 96
     },
     {
       "id": "MAIN",
@@ -102,10 +115,19 @@
       "author": null,
       "tx_type": "OPEN",
       "status": "open",
-      "deps": ["E1", "E2", "E3", "E4", "E5"],
+      "deps": [
+        "E1",
+        "E2",
+        "E3",
+        "E4",
+        "E5"
+      ],
       "baseline_reprove_rate": 0.001,
       "novelty_score": 1.0,
-      "lean_code": "theorem erdos_straus_conjecture (n : ℕ) (hn : 2 ≤ n) : ErdosStrausHolds n := by sorry"
+      "lean_code": "theorem erdos_straus_conjecture (n : ℕ) (hn : 2 ≤ n) : ErdosStrausHolds n := by sorry",
+      "node_kind": "OPEN_CONJECTURE",
+      "difficulty_score": 96
     }
-  ]
+  ],
+  "difficulty_score": 86
 }

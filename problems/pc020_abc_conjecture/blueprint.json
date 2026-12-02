@@ -35,7 +35,9 @@
       "novelty_score": 0.25,
       "salt": "19850001aa11bb22",
       "timestamp": "2026-12-02T02:22:00Z",
-      "lean_code": "lemma radical_prime_power_examples {p k : ℕ} (hp : Nat.Prime p) (hk : 1 ≤ k) : radical (p ^ k) = p := by ..."
+      "lean_code": "lemma radical_prime_power_examples {p k : ℕ} (hp : Nat.Prime p) (hk : 1 ≤ k) : radical (p ^ k) = p := by ...",
+      "node_kind": "VERIFIED_ANCHOR",
+      "difficulty_score": 20
     },
     {
       "id": "ABC2",
@@ -45,12 +47,16 @@
       "author": "Claude-Math-Solver",
       "tx_type": "PROVE",
       "status": "verified",
-      "deps": ["ABC1"],
+      "deps": [
+        "ABC1"
+      ],
       "baseline_reprove_rate": 0.35,
       "novelty_score": 0.35,
       "salt": "19850002cc33dd44",
       "timestamp": "2026-12-02T02:22:30Z",
-      "lean_code": "lemma abc_epsilon_zero_counterexample :\n    Nat.Coprime 3 125 ∧ 3 + 125 = 128 ∧ radical (3 * 125 * 128) < 128 := by ..."
+      "lean_code": "lemma abc_epsilon_zero_counterexample :\n    Nat.Coprime 3 125 ∧ 3 + 125 = 128 ∧ radical (3 * 125 * 128) < 128 := by ...",
+      "node_kind": "VERIFIED_ANCHOR",
+      "difficulty_score": 20
     },
     {
       "id": "ABC3",
@@ -60,10 +66,14 @@
       "author": null,
       "tx_type": "OPEN",
       "status": "open",
-      "deps": ["ABC1"],
+      "deps": [
+        "ABC1"
+      ],
       "baseline_reprove_rate": 0.018,
       "novelty_score": 0.84,
-      "lean_code": "theorem effective_abc_implies_flt_ge_6\n    (habc : ∀ a b c : ℕ, 0 < a → 0 < b → a + b = c → Nat.Coprime a b → c < (radical (a * b * c)) ^ 2)\n    {n x y z : ℕ} (hn : 6 ≤ n) (hx : 0 < x) (hy : 0 < y) (hcop : Nat.Coprime x y) :\n    x ^ n + y ^ n ≠ z ^ n := by\n  sorry"
+      "lean_code": "theorem effective_abc_implies_flt_ge_6\n    (habc : ∀ a b c : ℕ, 0 < a → 0 < b → a + b = c → Nat.Coprime a b → c < (radical (a * b * c)) ^ 2)\n    {n x y z : ℕ} (hn : 6 ≤ n) (hx : 0 < x) (hy : 0 < y) (hcop : Nat.Coprime x y) :\n    x ^ n + y ^ n ≠ z ^ n := by\n  sorry",
+      "node_kind": "KNOWN_FORMALIZE",
+      "difficulty_score": 48
     },
     {
       "id": "MAIN",
@@ -73,10 +83,17 @@
       "author": null,
       "tx_type": "OPEN",
       "status": "open",
-      "deps": ["ABC1", "ABC2", "ABC3"],
+      "deps": [
+        "ABC1",
+        "ABC2",
+        "ABC3"
+      ],
       "baseline_reprove_rate": 0.001,
       "novelty_score": 1.0,
-      "lean_code": "theorem abc_conjecture (ε : ℝ) (hε : 0 < ε) :\n    ∃ K : ℝ, 0 < K ∧ ∀ a b c : ℕ, 0 < a → 0 < b → a + b = c → Nat.Coprime a b →\n      (c : ℝ) < K * (radical (a * b * c) : ℝ) ^ (1 + ε) := by\n  sorry"
+      "lean_code": "theorem abc_conjecture (ε : ℝ) (hε : 0 < ε) :\n    ∃ K : ℝ, 0 < K ∧ ∀ a b c : ℕ, 0 < a → 0 < b → a + b = c → Nat.Coprime a b →\n      (c : ℝ) < K * (radical (a * b * c) : ℝ) ^ (1 + ε) := by\n  sorry",
+      "node_kind": "OPEN_CONJECTURE",
+      "difficulty_score": 96
     }
-  ]
+  ],
+  "difficulty_score": 98
 }

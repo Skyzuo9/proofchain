@@ -32,10 +32,12 @@
       "status": "verified",
       "deps": [],
       "baseline_reprove_rate": 0.75,
-      "novelty_score": 0.10,
+      "novelty_score": 0.1,
       "salt": "19130001aa11bb22",
       "timestamp": "2026-12-02T02:23:00Z",
-      "lean_code": "lemma brocard_three_known_solutions :\n    Nat.factorial 4 + 1 = 5 ^ 2 ∧ Nat.factorial 5 + 1 = 11 ^ 2 ∧ Nat.factorial 7 + 1 = 71 ^ 2 := by\n  decide"
+      "lean_code": "lemma brocard_three_known_solutions :\n    Nat.factorial 4 + 1 = 5 ^ 2 ∧ Nat.factorial 5 + 1 = 11 ^ 2 ∧ Nat.factorial 7 + 1 = 71 ^ 2 := by\n  decide",
+      "node_kind": "VERIFIED_ANCHOR",
+      "difficulty_score": 20
     },
     {
       "id": "BR2",
@@ -47,10 +49,12 @@
       "status": "verified",
       "deps": [],
       "baseline_reprove_rate": 0.32,
-      "novelty_score": 0.30,
+      "novelty_score": 0.3,
       "salt": "19130002cc33dd44",
       "timestamp": "2026-12-02T02:23:20Z",
-      "lean_code": "lemma brocard_solution_odd {n m : ℕ} (hn : 2 ≤ n) (h : Nat.factorial n + 1 = m ^ 2) : m % 2 = 1 := by ..."
+      "lean_code": "lemma brocard_solution_odd {n m : ℕ} (hn : 2 ≤ n) (h : Nat.factorial n + 1 = m ^ 2) : m % 2 = 1 := by ...",
+      "node_kind": "VERIFIED_ANCHOR",
+      "difficulty_score": 20
     },
     {
       "id": "BR3",
@@ -60,10 +64,15 @@
       "author": null,
       "tx_type": "OPEN",
       "status": "open",
-      "deps": ["BR1", "BR2"],
+      "deps": [
+        "BR1",
+        "BR2"
+      ],
       "baseline_reprove_rate": 0.025,
-      "novelty_score": 0.80,
-      "lean_code": "theorem brocard_verified_up_to_40 (n m : ℕ) (hle : n ≤ 40) (h : Nat.factorial n + 1 = m ^ 2) :\n    n = 4 ∨ n = 5 ∨ n = 7 := by\n  sorry"
+      "novelty_score": 0.8,
+      "lean_code": "theorem brocard_verified_up_to_40 (n m : ℕ) (hle : n ≤ 40) (h : Nat.factorial n + 1 = m ^ 2) :\n    n = 4 ∨ n = 5 ∨ n = 7 := by\n  sorry",
+      "node_kind": "KNOWN_FORMALIZE",
+      "difficulty_score": 48
     },
     {
       "id": "MAIN",
@@ -73,10 +82,17 @@
       "author": null,
       "tx_type": "OPEN",
       "status": "open",
-      "deps": ["BR1", "BR2", "BR3"],
+      "deps": [
+        "BR1",
+        "BR2",
+        "BR3"
+      ],
       "baseline_reprove_rate": 0.001,
       "novelty_score": 1.0,
-      "lean_code": "theorem brocard_ramanujan_conjecture (n m : ℕ) (h : Nat.factorial n + 1 = m ^ 2) :\n    n = 4 ∨ n = 5 ∨ n = 7 := by\n  sorry"
+      "lean_code": "theorem brocard_ramanujan_conjecture (n m : ℕ) (h : Nat.factorial n + 1 = m ^ 2) :\n    n = 4 ∨ n = 5 ∨ n = 7 := by\n  sorry",
+      "node_kind": "OPEN_CONJECTURE",
+      "difficulty_score": 96
     }
-  ]
+  ],
+  "difficulty_score": 86
 }

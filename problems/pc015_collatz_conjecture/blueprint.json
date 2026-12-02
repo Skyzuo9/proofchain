@@ -32,10 +32,12 @@
       "status": "verified",
       "deps": [],
       "baseline_reprove_rate": 0.55,
-      "novelty_score": 0.20,
+      "novelty_score": 0.2,
       "salt": "19370001aa22bb33",
       "timestamp": "2026-12-02T02:18:00Z",
-      "lean_code": "lemma collatz_27_reaches_one : (collatzStep^[19] 9) = 1 := by\n  decide"
+      "lean_code": "lemma collatz_27_reaches_one : (collatzStep^[19] 9) = 1 := by\n  decide",
+      "node_kind": "VERIFIED_ANCHOR",
+      "difficulty_score": 20
     },
     {
       "id": "C2",
@@ -50,7 +52,9 @@
       "novelty_score": 0.45,
       "salt": "19370002cc44dd55",
       "timestamp": "2026-12-02T02:18:30Z",
-      "lean_code": "lemma collatz_mod4_eq1_descent (m : ℕ) (hm : 1 ≤ m) : (collatzStep^[3] (4 * m + 1)) < 4 * m + 1 := by ..."
+      "lean_code": "lemma collatz_mod4_eq1_descent (m : ℕ) (hm : 1 ≤ m) : (collatzStep^[3] (4 * m + 1)) < 4 * m + 1 := by ...",
+      "node_kind": "VERIFIED_ANCHOR",
+      "difficulty_score": 20
     },
     {
       "id": "C3",
@@ -60,10 +64,14 @@
       "author": null,
       "tx_type": "OPEN",
       "status": "open",
-      "deps": ["C2"],
+      "deps": [
+        "C2"
+      ],
       "baseline_reprove_rate": 0.001,
       "novelty_score": 0.95,
-      "lean_code": "theorem collatz_no_nontrivial_cycle (n k : ℕ) (hn : 4 < n) (hk : 1 ≤ k) :\n    (collatzStep^[k] n) ≠ n := by\n  sorry"
+      "lean_code": "theorem collatz_no_nontrivial_cycle (n k : ℕ) (hn : 4 < n) (hk : 1 ≤ k) :\n    (collatzStep^[k] n) ≠ n := by\n  sorry",
+      "node_kind": "OPEN_CONJECTURE",
+      "difficulty_score": 96
     },
     {
       "id": "MAIN",
@@ -73,10 +81,23 @@
       "author": null,
       "tx_type": "OPEN",
       "status": "open",
-      "deps": ["C1", "C2", "C3"],
+      "deps": [
+        "C1",
+        "C2",
+        "C3"
+      ],
       "baseline_reprove_rate": 0.001,
       "novelty_score": 1.0,
-      "lean_code": "theorem collatz_conjecture (n : ℕ) (hn : 1 ≤ n) : CollatzReachesOne n := by\n  sorry"
+      "lean_code": "theorem collatz_conjecture (n : ℕ) (hn : 1 ≤ n) : CollatzReachesOne n := by\n  sorry",
+      "node_kind": "OPEN_CONJECTURE",
+      "difficulty_score": 96
     }
-  ]
+  ],
+  "external_prize": {
+    "amount_usd": 1000000,
+    "badge": "¥1.2亿 / ~$800K–$1M Collatz Prize",
+    "sponsor": "Bakuhatsu / Moriwake Prize",
+    "url": "https://mathprize.net/posts/collatz-conjecture/"
+  },
+  "difficulty_score": 98
 }

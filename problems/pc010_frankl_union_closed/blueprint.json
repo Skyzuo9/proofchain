@@ -64,7 +64,9 @@
       "novelty_score": 0.35,
       "salt": "1001abcd1234ef56",
       "timestamp": "2026-11-21T07:00:00Z",
-      "lean_code": "lemma union_closed_n1_half (F : Finset (Finset (Fin 1))) (hnonempty : ∃ S ∈ F, S.Nonempty) : HasFrequentElement F 1 2 := by ..."
+      "lean_code": "lemma union_closed_n1_half (F : Finset (Finset (Fin 1))) (hnonempty : ∃ S ∈ F, S.Nonempty) : HasFrequentElement F 1 2 := by ...",
+      "node_kind": "VERIFIED_ANCHOR",
+      "difficulty_score": 20
     },
     {
       "id": "U2",
@@ -74,10 +76,14 @@
       "author": null,
       "tx_type": "RECORD_TARGET",
       "status": "open",
-      "deps": ["U1"],
+      "deps": [
+        "U1"
+      ],
       "baseline_reprove_rate": 0.001,
       "novelty_score": 1.0,
-      "lean_code": "theorem frankl_record_target_385 {n : ℕ} (F : Finset (Finset (Fin n))) (huc : IsUnionClosed F) (hnonempty : ...) : HasFrequentElement F 385 1000 := by sorry"
+      "lean_code": "theorem frankl_record_target_385 {n : ℕ} (F : Finset (Finset (Fin n))) (huc : IsUnionClosed F) (hnonempty : ...) : HasFrequentElement F 385 1000 := by sorry",
+      "node_kind": "RECORD_RACE",
+      "difficulty_score": 92
     },
     {
       "id": "MAIN",
@@ -87,10 +93,15 @@
       "author": null,
       "tx_type": "OPEN",
       "status": "open",
-      "deps": ["U2"],
+      "deps": [
+        "U2"
+      ],
       "baseline_reprove_rate": 0.001,
       "novelty_score": 1.0,
-      "lean_code": "theorem frankl_union_closed_half {n : ℕ} (F : Finset (Finset (Fin n))) (huc : IsUnionClosed F) (hnonempty : ...) : HasFrequentElement F 1 2 := by sorry"
+      "lean_code": "theorem frankl_union_closed_half {n : ℕ} (F : Finset (Finset (Fin n))) (huc : IsUnionClosed F) (hnonempty : ...) : HasFrequentElement F 1 2 := by sorry",
+      "node_kind": "OPEN_CONJECTURE",
+      "difficulty_score": 96
     }
-  ]
+  ],
+  "difficulty_score": 86
 }

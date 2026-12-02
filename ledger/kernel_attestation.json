@@ -5,7 +5,7 @@
     "Quot.sound",
     "propext"
   ],
-  "verified_at": "2026-12-02T02:39:59Z",
+  "verified_at": "2026-12-02T05:33:59Z",
   "all_passed": true,
   "problems": [
     {
@@ -801,6 +801,197 @@
         {
           "node_id": "BL2",
           "full_name": "ProofChain.PC024.beal_noncoprime_solution_witness",
+          "status": "verified",
+          "axioms": [
+            "propext"
+          ],
+          "forbidden_axioms": [],
+          "passed": true
+        }
+      ],
+      "errors": []
+    },
+    {
+      "problem_id": "PC-025",
+      "lean_module": "ProofChain.PC025",
+      "kernel_verified": true,
+      "declarations": [
+        {
+          "node_id": "ET1",
+          "full_name": "ProofChain.PC025.szekeres_set4_no_3ap",
+          "status": "verified",
+          "axioms": [],
+          "forbidden_axioms": [],
+          "passed": true
+        }
+      ],
+      "errors": []
+    },
+    {
+      "problem_id": "PC-026",
+      "lean_module": "ProofChain.PC026",
+      "kernel_verified": true,
+      "declarations": [
+        {
+          "node_id": "SF1",
+          "full_name": "ProofChain.PC026.three_singletons_form_sunflower",
+          "status": "verified",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "forbidden_axioms": [],
+          "passed": true
+        }
+      ],
+      "errors": []
+    },
+    {
+      "problem_id": "PC-027",
+      "lean_module": "ProofChain.PC027",
+      "kernel_verified": true,
+      "declarations": [
+        {
+          "node_id": "EG1",
+          "full_name": "ProofChain.PC027.k4_has_power_of_two_4cycle",
+          "status": "verified",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "forbidden_axioms": [],
+          "passed": true
+        }
+      ],
+      "errors": []
+    },
+    {
+      "problem_id": "PC-028",
+      "lean_module": "ProofChain.PC028",
+      "kernel_verified": true,
+      "declarations": [
+        {
+          "node_id": "UD1",
+          "full_name": "ProofChain.PC028.right_triangle_two_unit_edges",
+          "status": "verified",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "forbidden_axioms": [],
+          "passed": true
+        }
+      ],
+      "errors": []
+    },
+    {
+      "problem_id": "PC-029",
+      "lean_module": "ProofChain.PC029",
+      "kernel_verified": true,
+      "declarations": [
+        {
+          "node_id": "CS1",
+          "full_name": "ProofChain.PC029.erdos_five_modulus_covering_system",
+          "status": "verified",
+          "axioms": [
+            "propext",
+            "Quot.sound"
+          ],
+          "forbidden_axioms": [],
+          "passed": true
+        }
+      ],
+      "errors": []
+    },
+    {
+      "problem_id": "PC-030",
+      "lean_module": "ProofChain.PC030",
+      "kernel_verified": true,
+      "declarations": [
+        {
+          "node_id": "AB1",
+          "full_name": "ProofChain.PC030.small_basis_rep_witness",
+          "status": "verified",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "forbidden_axioms": [],
+          "passed": true
+        }
+      ],
+      "errors": []
+    },
+    {
+      "problem_id": "PC-031",
+      "lean_module": "ProofChain.PC031",
+      "kernel_verified": true,
+      "declarations": [
+        {
+          "node_id": "CB1",
+          "full_name": "ProofChain.PC031.central_binom_coprime_105_witnesses",
+          "status": "verified",
+          "axioms": [
+            "propext"
+          ],
+          "forbidden_axioms": [],
+          "passed": true
+        }
+      ],
+      "errors": []
+    },
+    {
+      "problem_id": "PC-032",
+      "lean_module": "ProofChain.PC032",
+      "kernel_verified": true,
+      "declarations": [
+        {
+          "node_id": "LW1",
+          "full_name": "ProofChain.PC032.littlewood_at_zero_alpha",
+          "status": "verified",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "forbidden_axioms": [],
+          "passed": true
+        }
+      ],
+      "errors": []
+    },
+    {
+      "problem_id": "PC-033",
+      "lean_module": "ProofChain.PC033",
+      "kernel_verified": true,
+      "declarations": [
+        {
+          "node_id": "LT1",
+          "full_name": "ProofChain.PC033.prime_satisfies_lehmer_totient",
+          "status": "verified",
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "forbidden_axioms": [],
+          "passed": true
+        }
+      ],
+      "errors": []
+    },
+    {
+      "problem_id": "PC-034",
+      "lean_module": "ProofChain.PC034",
+      "kernel_verified": true,
+      "declarations": [
+        {
+          "node_id": "SM1",
+          "full_name": "ProofChain.PC034.singmaster_3003_eightfold_witness",
           "status": "verified",
           "axioms": [
             "propext"

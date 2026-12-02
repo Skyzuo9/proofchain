@@ -35,7 +35,9 @@
       "novelty_score": 0.25,
       "salt": "19310001aa11bb22",
       "timestamp": "2026-12-02T02:24:00Z",
-      "lean_code": "lemma conway_guy_n4_witness : HasDistinctSubsetSums ({3, 5, 6, 7} : Finset ℕ) := by\n  unfold HasDistinctSubsetSums; decide"
+      "lean_code": "lemma conway_guy_n4_witness : HasDistinctSubsetSums ({3, 5, 6, 7} : Finset ℕ) := by\n  unfold HasDistinctSubsetSums; decide",
+      "node_kind": "VERIFIED_ANCHOR",
+      "difficulty_score": 20
     },
     {
       "id": "DS2",
@@ -45,10 +47,14 @@
       "author": null,
       "tx_type": "OPEN",
       "status": "open",
-      "deps": ["DS1"],
+      "deps": [
+        "DS1"
+      ],
       "baseline_reprove_rate": 0.022,
-      "novelty_score": 0.80,
-      "lean_code": "theorem subset_sums_pigeonhole_bound (A : Finset ℕ)\n    (hpos : ∀ x ∈ A, 0 < x) (hdist : HasDistinctSubsetSums A) :\n    2 ^ A.card ≤ A.card * A.sup id + 1 := by\n  sorry"
+      "novelty_score": 0.8,
+      "lean_code": "theorem subset_sums_pigeonhole_bound (A : Finset ℕ)\n    (hpos : ∀ x ∈ A, 0 < x) (hdist : HasDistinctSubsetSums A) :\n    2 ^ A.card ≤ A.card * A.sup id + 1 := by\n  sorry",
+      "node_kind": "KNOWN_FORMALIZE",
+      "difficulty_score": 48
     },
     {
       "id": "MAIN",
@@ -58,10 +64,22 @@
       "author": null,
       "tx_type": "OPEN",
       "status": "open",
-      "deps": ["DS1", "DS2"],
+      "deps": [
+        "DS1",
+        "DS2"
+      ],
       "baseline_reprove_rate": 0.001,
       "novelty_score": 1.0,
-      "lean_code": "theorem erdos_distinct_subset_sums_conjecture (A : Finset ℕ)\n    (hcard : 3 ≤ A.card) (hpos : ∀ x ∈ A, 0 < x) (hdist : HasDistinctSubsetSums A) :\n    2 ^ A.card ≤ 4 * A.sup id := by\n  sorry"
+      "lean_code": "theorem erdos_distinct_subset_sums_conjecture (A : Finset ℕ)\n    (hcard : 3 ≤ A.card) (hpos : ∀ x ∈ A, 0 < x) (hdist : HasDistinctSubsetSums A) :\n    2 ^ A.card ≤ 4 * A.sup id := by\n  sorry",
+      "node_kind": "OPEN_CONJECTURE",
+      "difficulty_score": 96
     }
-  ]
+  ],
+  "external_prize": {
+    "amount_usd": 500,
+    "badge": "$500 Erdős Prize",
+    "sponsor": "Paul Erdős / erdosproblems.com",
+    "url": "https://www.erdosproblems.com/1"
+  },
+  "difficulty_score": 98
 }

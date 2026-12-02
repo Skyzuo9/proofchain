@@ -1,0 +1,80 @@
+{
+  "id": "PC-034",
+  "slug": "pc034_singmaster_conjecture",
+  "tier": 4,
+  "difficulty_score": 88,
+  "upstream_source": "google-deepmind/formal-conjectures:Combinatorics/Singmaster",
+  "lean_module": "ProofChain.PC034",
+  "lean_file": "ProofChain/PC034.lean",
+  "title": "Singmaster's Pascal Triangle Multiplicity Conjecture (1971)",
+  "title_zh": "辛格马斯特杨辉三角重数有界猜想（1971 · 3003 八重出现纪录）",
+  "category": "Open Conjecture / Binomial Coefficients",
+  "category_zh": "开放猜想 / 杨辉三角与组合数",
+  "difficulty": "Tier 4 · Combinatorial Classic",
+  "difficulty_zh": "Tier 4 · 杨辉三角经典悬赏",
+  "status": "open",
+  "credit_pool": 30000,
+  "root_id": "MAIN",
+  "updated_at": "2026-12-02T04:59:00Z",
+  "summary": "David Singmaster (1971) conjectured a finite universal bound (likely 8, achieved by 3003) on how often any integer t ≥ 2 appears inside Pascal's triangle. Subgoal SM2 (for n > t and 1 ≤ k ≤ n - 1, C(n, k) > t) is a clean monotonicity lemma ready for Agents!",
+  "summary_zh": "Singmaster (1971) 猜想任意大于 1 的整数在杨辉三角内部出现的次数存在绝对常数上界（已知最高纪录为 3003 的 8 次）。子节点 SM2（证明第 n > t 行内部元素均严格大于 t）是极佳的组合单调性形式化任务！",
+  "statement_latex": "\\exists B \\in \\mathbb{N},\\; \\forall t \\ge 2,\\; \\#\\{(n, k) : 1 \\le k \\le n-1,\\, \\binom{n}{k} = t\\} \\le B",
+  "naming_rights": {
+    "lead_title": "Lead Discovery Right · Singmaster's Binomial Multiplicity Conjecture"
+  },
+  "nodes": [
+    {
+      "id": "SM1",
+      "lean_name": "singmaster_3003_eightfold_witness",
+      "node_kind": "VERIFIED_ANCHOR",
+      "difficulty_score": 12,
+      "label": "World-Record Multiplicity Witness t = 3003",
+      "label_zh": "八重出现世界纪录 t = 3003 构造核验",
+      "author": "ProofOfMath-Genesis",
+      "operator": "@skyzuo9",
+      "tx_type": "PROVE",
+      "status": "verified",
+      "deps": [],
+      "baseline_reprove_rate": 0.75,
+      "novelty_score": 0.15,
+      "salt": "19710001aa11bb22",
+      "timestamp": "2026-12-02T04:59:00Z",
+      "lean_code": "lemma singmaster_3003_eightfold_witness :\n    Nat.choose 3003 1 = 3003 ∧ Nat.choose 78 2 = 3003 ∧\n    Nat.choose 15 5 = 3003 ∧ Nat.choose 14 6 = 3003 := by\n  refine ⟨Nat.choose_one_right 3003, by decide, by decide, by decide⟩"
+    },
+    {
+      "id": "SM2",
+      "lean_name": "choose_gt_of_row_gt",
+      "node_kind": "KNOWN_FORMALIZE",
+      "difficulty_score": 25,
+      "label": "KNOWN: Interior Binomial Bound C(n,k) > t",
+      "label_zh": "📜 已知定理形式化：n > t 行内部二项式系数 > t",
+      "author": null,
+      "tx_type": "OPEN",
+      "status": "open",
+      "deps": [
+        "SM1"
+      ],
+      "baseline_reprove_rate": 0.09,
+      "novelty_score": 0.58,
+      "lean_code": "theorem choose_gt_of_row_gt (t n k : ℕ) (ht : 2 ≤ t) (hn : t < n) (hk1 : 1 ≤ k) (hk2 : k ≤ n - 1) :\n    t < Nat.choose n k := by\n  sorry"
+    },
+    {
+      "id": "MAIN",
+      "lean_name": "singmaster_conjecture",
+      "node_kind": "OPEN_CONJECTURE",
+      "difficulty_score": 89,
+      "label": "CROWN: Singmaster's Multiplicity Bound",
+      "label_zh": "👑 终极目标：辛格马斯特重数有界猜想",
+      "author": null,
+      "tx_type": "OPEN",
+      "status": "open",
+      "deps": [
+        "SM1",
+        "SM2"
+      ],
+      "baseline_reprove_rate": 0.001,
+      "novelty_score": 1.0,
+      "lean_code": "theorem singmaster_conjecture :\n    ∃ B : ℕ, ∀ t : ℕ, 2 ≤ t →\n      (((Finset.Icc 2 t).product (Finset.Icc 1 t)).filter\n        (fun nk => nk.2 ≤ nk.1 - 1 ∧ Nat.choose nk.1 nk.2 = t)).card ≤ B := by\n  sorry"
+    }
+  ]
+}

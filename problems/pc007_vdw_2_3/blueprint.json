@@ -32,10 +32,12 @@
       "status": "verified",
       "deps": [],
       "baseline_reprove_rate": 0.14,
-      "novelty_score": 0.50,
+      "novelty_score": 0.5,
       "salt": "7701cafe00112233",
       "timestamp": "2026-11-21T04:00:00Z",
-      "lean_code": "lemma vdw_2_3_lower_8 : ∀ a d : Fin 9, 1 ≤ a.val → 1 ≤ d.val → a.val + 2 * d.val ≤ 8 → ¬ (...) := by decide"
+      "lean_code": "lemma vdw_2_3_lower_8 : ∀ a d : Fin 9, 1 ≤ a.val → 1 ≤ d.val → a.val + 2 * d.val ≤ 8 → ¬ (...) := by decide",
+      "node_kind": "VERIFIED_ANCHOR",
+      "difficulty_score": 20
     },
     {
       "id": "W2",
@@ -47,10 +49,12 @@
       "status": "verified",
       "deps": [],
       "baseline_reprove_rate": 0.32,
-      "novelty_score": 0.30,
+      "novelty_score": 0.3,
       "salt": "7702babe44556677",
       "timestamp": "2026-11-21T04:20:00Z",
-      "lean_code": "lemma vdw_color_symmetry (c : Fin 10 → Bool) : (...) ↔ (...) := by constructor <;> ..."
+      "lean_code": "lemma vdw_color_symmetry (c : Fin 10 → Bool) : (...) ↔ (...) := by constructor <;> ...",
+      "node_kind": "VERIFIED_ANCHOR",
+      "difficulty_score": 20
     },
     {
       "id": "MAIN",
@@ -60,10 +64,15 @@
       "author": null,
       "tx_type": "OPEN",
       "status": "open",
-      "deps": ["W2"],
+      "deps": [
+        "W2"
+      ],
       "baseline_reprove_rate": 0.015,
       "novelty_score": 0.85,
-      "lean_code": "theorem vdw_two_colors_three_ap (c : Fin 10 → Bool) : ∃ a d, ... := by sorry"
+      "lean_code": "theorem vdw_two_colors_three_ap (c : Fin 10 → Bool) : ∃ a d, ... := by sorry",
+      "node_kind": "KNOWN_FORMALIZE",
+      "difficulty_score": 35
     }
-  ]
+  ],
+  "difficulty_score": 45
 }

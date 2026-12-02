@@ -35,7 +35,9 @@
       "novelty_score": 0.62,
       "salt": "6601aa11bb22cc33",
       "timestamp": "2026-11-21T03:00:00Z",
-      "lean_code": "lemma schur3_lower_bound_13 : ∀ x y z : Fin 14, 1 ≤ x.val → 1 ≤ y.val → x.val + y.val = z.val → ¬ (schur3Witness x = schur3Witness y ∧ schur3Witness y = schur3Witness z) := by decide"
+      "lean_code": "lemma schur3_lower_bound_13 : ∀ x y z : Fin 14, 1 ≤ x.val → 1 ≤ y.val → x.val + y.val = z.val → ¬ (schur3Witness x = schur3Witness y ∧ schur3Witness y = schur3Witness z) := by decide",
+      "node_kind": "VERIFIED_ANCHOR",
+      "difficulty_score": 20
     },
     {
       "id": "SC2",
@@ -48,7 +50,9 @@
       "deps": [],
       "baseline_reprove_rate": 0.03,
       "novelty_score": 0.78,
-      "lean_code": "lemma schur3_color_class_bound (c : Fin 15 → Fin 3) : ... := by sorry"
+      "lean_code": "lemma schur3_color_class_bound (c : Fin 15 → Fin 3) : ... := by sorry",
+      "node_kind": "KNOWN_FORMALIZE",
+      "difficulty_score": 35
     },
     {
       "id": "MAIN",
@@ -58,10 +62,15 @@
       "author": null,
       "tx_type": "OPEN",
       "status": "open",
-      "deps": ["SC2"],
+      "deps": [
+        "SC2"
+      ],
       "baseline_reprove_rate": 0.01,
-      "novelty_score": 0.90,
-      "lean_code": "theorem schur_three_colors_fourteen (c : Fin 15 → Fin 3) : ∃ x y z : Fin 15, ... := by sorry"
+      "novelty_score": 0.9,
+      "lean_code": "theorem schur_three_colors_fourteen (c : Fin 15 → Fin 3) : ∃ x y z : Fin 15, ... := by sorry",
+      "node_kind": "KNOWN_FORMALIZE",
+      "difficulty_score": 35
     }
-  ]
+  ],
+  "difficulty_score": 28
 }

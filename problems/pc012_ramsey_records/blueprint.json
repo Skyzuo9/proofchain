@@ -63,7 +63,9 @@
       "novelty_score": 0.42,
       "salt": "1201aaaa1111bbbb",
       "timestamp": "2026-11-21T07:30:00Z",
-      "lean_code": "lemma paley17_shift_sub (i j k : Fin 17) (hij : i < j) (hjk : j < k) : paley17 j k = paley17 ⟨j.val - i.val, by omega⟩ ⟨k.val - i.val, by omega⟩ := by ..."
+      "lean_code": "lemma paley17_shift_sub (i j k : Fin 17) (hij : i < j) (hjk : j < k) : paley17 j k = paley17 ⟨j.val - i.val, by omega⟩ ⟨k.val - i.val, by omega⟩ := by ...",
+      "node_kind": "VERIFIED_ANCHOR",
+      "difficulty_score": 20
     },
     {
       "id": "RL2",
@@ -79,7 +81,9 @@
       "novelty_score": 0.72,
       "salt": "1202cccc2222dddd",
       "timestamp": "2026-11-21T07:45:00Z",
-      "lean_code": "lemma paley17_no_mono_k4_from_zero : ∀ a b c : Fin 17, 0 < a → a < b → b < c → ¬ (...) := by decide"
+      "lean_code": "lemma paley17_no_mono_k4_from_zero : ∀ a b c : Fin 17, 0 < a → a < b → b < c → ¬ (...) := by decide",
+      "node_kind": "VERIFIED_ANCHOR",
+      "difficulty_score": 20
     },
     {
       "id": "RL3",
@@ -90,12 +94,17 @@
       "author": "DeepSeek-Prover-X",
       "tx_type": "PROVE",
       "status": "verified",
-      "deps": ["RL1", "RL2"],
+      "deps": [
+        "RL1",
+        "RL2"
+      ],
       "baseline_reprove_rate": 0.06,
-      "novelty_score": 0.70,
+      "novelty_score": 0.7,
       "salt": "1203eeee3333ffff",
       "timestamp": "2026-11-21T07:55:00Z",
-      "lean_code": "theorem ramsey_4_4_lower_17 : ∀ i j k l : Fin 17, i < j → j < k → k < l → ¬ (...) := by ..."
+      "lean_code": "theorem ramsey_4_4_lower_17 : ∀ i j k l : Fin 17, i < j → j < k → k < l → ¬ (...) := by ...",
+      "node_kind": "VERIFIED_ANCHOR",
+      "difficulty_score": 20
     },
     {
       "id": "MAIN",
@@ -105,10 +114,15 @@
       "author": null,
       "tx_type": "RECORD_TARGET",
       "status": "open",
-      "deps": ["RL3"],
+      "deps": [
+        "RL3"
+      ],
       "baseline_reprove_rate": 0.001,
       "novelty_score": 1.0,
-      "lean_code": "theorem ramsey_5_5_record_target_44 : ∃ c : Fin 44 → Fin 44 → Bool, ... := by sorry"
+      "lean_code": "theorem ramsey_5_5_record_target_44 : ∃ c : Fin 44 → Fin 44 → Bool, ... := by sorry",
+      "node_kind": "RECORD_RACE",
+      "difficulty_score": 94
     }
-  ]
+  ],
+  "difficulty_score": 86
 }

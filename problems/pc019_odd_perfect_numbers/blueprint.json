@@ -35,7 +35,9 @@
       "novelty_score": 0.15,
       "salt": "03000001aa11bb22",
       "timestamp": "2026-12-02T02:21:00Z",
-      "lean_code": "lemma first_three_even_perfect_numbers : IsPerfect 6 ∧ IsPerfect 28 ∧ IsPerfect 496 := by\n  unfold IsPerfect; decide"
+      "lean_code": "lemma first_three_even_perfect_numbers : IsPerfect 6 ∧ IsPerfect 28 ∧ IsPerfect 496 := by\n  unfold IsPerfect; decide",
+      "node_kind": "VERIFIED_ANCHOR",
+      "difficulty_score": 20
     },
     {
       "id": "OP2",
@@ -46,11 +48,13 @@
       "tx_type": "PROVE",
       "status": "verified",
       "deps": [],
-      "baseline_reprove_rate": 0.40,
+      "baseline_reprove_rate": 0.4,
       "novelty_score": 0.25,
       "salt": "03000002cc33dd44",
       "timestamp": "2026-12-02T02:21:20Z",
-      "lean_code": "lemma prime_not_perfect {p : ℕ} (hp : Nat.Prime p) : ¬ IsPerfect p := by ..."
+      "lean_code": "lemma prime_not_perfect {p : ℕ} (hp : Nat.Prime p) : ¬ IsPerfect p := by ...",
+      "node_kind": "VERIFIED_ANCHOR",
+      "difficulty_score": 20
     },
     {
       "id": "OP3",
@@ -60,10 +64,14 @@
       "author": null,
       "tx_type": "OPEN",
       "status": "open",
-      "deps": ["OP2"],
+      "deps": [
+        "OP2"
+      ],
       "baseline_reprove_rate": 0.012,
       "novelty_score": 0.86,
-      "lean_code": "theorem euler_odd_perfect_form (n : ℕ) (hodd : n % 2 = 1) (hperf : IsPerfect n) :\n    ∃ p k m : ℕ, Nat.Prime p ∧ p % 4 = 1 ∧ k % 4 = 1 ∧ ¬ (p ∣ m) ∧ n = p ^ k * m ^ 2 := by\n  sorry"
+      "lean_code": "theorem euler_odd_perfect_form (n : ℕ) (hodd : n % 2 = 1) (hperf : IsPerfect n) :\n    ∃ p k m : ℕ, Nat.Prime p ∧ p % 4 = 1 ∧ k % 4 = 1 ∧ ¬ (p ∣ m) ∧ n = p ^ k * m ^ 2 := by\n  sorry",
+      "node_kind": "KNOWN_FORMALIZE",
+      "difficulty_score": 48
     },
     {
       "id": "MAIN",
@@ -73,10 +81,17 @@
       "author": null,
       "tx_type": "OPEN",
       "status": "open",
-      "deps": ["OP1", "OP2", "OP3"],
+      "deps": [
+        "OP1",
+        "OP2",
+        "OP3"
+      ],
       "baseline_reprove_rate": 0.001,
       "novelty_score": 1.0,
-      "lean_code": "theorem no_odd_perfect_numbers (n : ℕ) (hodd : n % 2 = 1) : ¬ IsPerfect n := by\n  sorry"
+      "lean_code": "theorem no_odd_perfect_numbers (n : ℕ) (hodd : n % 2 = 1) : ¬ IsPerfect n := by\n  sorry",
+      "node_kind": "OPEN_CONJECTURE",
+      "difficulty_score": 96
     }
-  ]
+  ],
+  "difficulty_score": 98
 }

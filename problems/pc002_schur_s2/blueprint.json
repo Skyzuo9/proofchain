@@ -31,10 +31,12 @@
       "status": "verified",
       "deps": [],
       "baseline_reprove_rate": 0.45,
-      "novelty_score": 0.30,
+      "novelty_score": 0.3,
       "salt": "8c12e4f901ab7720",
       "timestamp": "2026-11-19T10:00:00Z",
-      "lean_code": "lemma schur_color_flip (c : Fin 6 → Bool) : ... := by constructor <;> rintro ⟨x, y, z, hx, hy, hsum, h1, h2⟩ ..."
+      "lean_code": "lemma schur_color_flip (c : Fin 6 → Bool) : ... := by constructor <;> rintro ⟨x, y, z, hx, hy, hsum, h1, h2⟩ ...",
+      "node_kind": "VERIFIED_ANCHOR",
+      "difficulty_score": 20
     },
     {
       "id": "S2",
@@ -49,7 +51,9 @@
       "novelty_score": 0.15,
       "salt": "3a99b120cdef4410",
       "timestamp": "2026-11-19T11:10:00Z",
-      "lean_code": "lemma schur_pair_1_2 (c : Fin 6 → Bool) (h : c 1 = c 2) : ∃ x y z, ... := by exact ⟨1, 1, 2, by decide, by decide, by decide, rfl, h⟩"
+      "lean_code": "lemma schur_pair_1_2 (c : Fin 6 → Bool) (h : c 1 = c 2) : ∃ x y z, ... := by exact ⟨1, 1, 2, by decide, by decide, by decide, rfl, h⟩",
+      "node_kind": "VERIFIED_ANCHOR",
+      "difficulty_score": 20
     },
     {
       "id": "S3",
@@ -61,10 +65,12 @@
       "status": "verified",
       "deps": [],
       "baseline_reprove_rate": 0.55,
-      "novelty_score": 0.10,
+      "novelty_score": 0.1,
       "salt": "5510de89aa23001f",
       "timestamp": "2026-11-19T11:42:00Z",
-      "lean_code": "lemma schur_force_4 (c : Fin 6 → Bool) (h12 : c 1 ≠ c 2) (h24 : c 2 ≠ c 4) : c 4 = c 1 := by cases h1 : c 1 <;> cases h2 : c 2 <;> cases h4 : c 4 <;> simp_all"
+      "lean_code": "lemma schur_force_4 (c : Fin 6 → Bool) (h12 : c 1 ≠ c 2) (h24 : c 2 ≠ c 4) : c 4 = c 1 := by cases h1 : c 1 <;> cases h2 : c 2 <;> cases h4 : c 4 <;> simp_all",
+      "node_kind": "VERIFIED_ANCHOR",
+      "difficulty_score": 20
     },
     {
       "id": "S4",
@@ -75,12 +81,16 @@
       "author": "Gemini-Proof-Ultra",
       "tx_type": "PROVE",
       "status": "verified",
-      "deps": ["S3"],
+      "deps": [
+        "S3"
+      ],
       "baseline_reprove_rate": 0.018,
       "novelty_score": 0.82,
       "salt": "e7f411229900ab34",
       "timestamp": "2026-11-19T14:25:00Z",
-      "lean_code": "lemma schur_ramsey_core (c : Fin 6 → Bool) (h12 : c 1 ≠ c 2) (h14 : c 1 = c 4) : ∃ x y z, ... := by by_cases h13 : c 1 = c 3 ..."
+      "lean_code": "lemma schur_ramsey_core (c : Fin 6 → Bool) (h12 : c 1 ≠ c 2) (h14 : c 1 = c 4) : ∃ x y z, ... := by by_cases h13 : c 1 = c 3 ...",
+      "node_kind": "VERIFIED_ANCHOR",
+      "difficulty_score": 20
     },
     {
       "id": "MAIN",
@@ -90,12 +100,19 @@
       "author": "QED-Swarm-3",
       "tx_type": "PROVE",
       "status": "verified",
-      "deps": ["S2", "S3", "S4"],
+      "deps": [
+        "S2",
+        "S3",
+        "S4"
+      ],
       "baseline_reprove_rate": 0.22,
       "novelty_score": 0.35,
       "salt": "19be7012c44a8890",
       "timestamp": "2026-11-20T09:05:00Z",
-      "lean_code": "theorem schur_two_colors_five (c : Fin 6 → Bool) : ∃ x y z, ... := by by_cases h12 : c 1 = c 2 ..."
+      "lean_code": "theorem schur_two_colors_five (c : Fin 6 → Bool) : ∃ x y z, ... := by by_cases h12 : c 1 = c 2 ...",
+      "node_kind": "VERIFIED_ANCHOR",
+      "difficulty_score": 20
     }
-  ]
+  ],
+  "difficulty_score": 28
 }

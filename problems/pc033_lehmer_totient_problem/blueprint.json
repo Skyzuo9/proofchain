@@ -1,0 +1,80 @@
+{
+  "id": "PC-033",
+  "slug": "pc033_lehmer_totient_problem",
+  "tier": 5,
+  "difficulty_score": 91,
+  "upstream_source": "google-deepmind/formal-conjectures:NumberTheory/LehmerTotient",
+  "lean_module": "ProofChain.PC033",
+  "lean_file": "ProofChain/PC033.lean",
+  "title": "Lehmer's Totient Problem (φ(n) ∣ n - 1 ⟹ n Prime, 1932)",
+  "title_zh": "莱默欧拉函数整除猜想（φ(n) ∣ n - 1 当且仅当 n 为素数）",
+  "category": "Grand Unsolved Conjecture / Multiplicative Number Theory",
+  "category_zh": "世纪未解难题 / 欧拉函数与素性判别",
+  "difficulty": "Tier 5 · Lehmer's 1932 Problem",
+  "difficulty_zh": "Tier 5 · 莱默素性刻画难题",
+  "status": "open",
+  "credit_pool": 38000,
+  "root_id": "MAIN",
+  "updated_at": "2026-12-02T04:58:00Z",
+  "summary": "D. H. Lehmer (1932) asked whether any composite n satisfies Euler's totient φ(n) ∣ (n - 1); none exist below 10^30! Subgoal LT2 (any n ≥ 3 with φ(n) ∣ n - 1 must be odd, since 2 ∣ φ(n)) is an 8-line gem ready for immediate Agent formalization!",
+  "summary_zh": "D. H. Lehmer (1932) 提出的优雅数论谜题：是否存在合数 n 满足 φ(n) ∣ (n - 1)（已验证 10^30 以内无反例）？子节点 LT2（证明满足条件的 n ≥ 3 必为奇数，因 φ(n) 为偶数）仅需约 8 行 Mathlib 即可证出！",
+  "statement_latex": "\\forall n \\ge 2,\\; \\varphi(n) \\mid (n - 1) \\iff n \\in \\mathbb{P}",
+  "naming_rights": {
+    "lead_title": "Immortal Crown · Formal Resolution of Lehmer's Totient Conjecture"
+  },
+  "nodes": [
+    {
+      "id": "LT1",
+      "lean_name": "prime_satisfies_lehmer_totient",
+      "node_kind": "VERIFIED_ANCHOR",
+      "difficulty_score": 10,
+      "label": "Prime Sufficiency φ(p) = p - 1",
+      "label_zh": "素数充分性 φ(p) = p - 1 核验",
+      "author": "ProofOfMath-Genesis",
+      "operator": "@skyzuo9",
+      "tx_type": "PROVE",
+      "status": "verified",
+      "deps": [],
+      "baseline_reprove_rate": 0.8,
+      "novelty_score": 0.1,
+      "salt": "19320001aa11bb22",
+      "timestamp": "2026-12-02T04:58:00Z",
+      "lean_code": "lemma prime_satisfies_lehmer_totient {p : ℕ} (hp : Nat.Prime p) : Nat.totient p ∣ (p - 1) := by rw [Nat.totient_prime hp]"
+    },
+    {
+      "id": "LT2",
+      "lean_name": "lehmer_candidate_must_be_odd",
+      "node_kind": "KNOWN_FORMALIZE",
+      "difficulty_score": 24,
+      "label": "KNOWN: Lehmer Candidate n ≥ 3 Must Be Odd",
+      "label_zh": "📜 已知定理形式化：满足 φ(n)∣n-1 的 n≥3 必为奇数",
+      "author": null,
+      "tx_type": "OPEN",
+      "status": "open",
+      "deps": [
+        "LT1"
+      ],
+      "baseline_reprove_rate": 0.1,
+      "novelty_score": 0.58,
+      "lean_code": "theorem lehmer_candidate_must_be_odd (n : ℕ) (hn : 3 ≤ n) (hdvd : Nat.totient n ∣ (n - 1)) : n % 2 = 1 := by\n  sorry"
+    },
+    {
+      "id": "MAIN",
+      "lean_name": "lehmer_totient_conjecture",
+      "node_kind": "OPEN_CONJECTURE",
+      "difficulty_score": 92,
+      "label": "CROWN: Lehmer's Totient Conjecture",
+      "label_zh": "👑 终极猜想：莱默欧拉函数素性猜想",
+      "author": null,
+      "tx_type": "OPEN",
+      "status": "open",
+      "deps": [
+        "LT1",
+        "LT2"
+      ],
+      "baseline_reprove_rate": 0.001,
+      "novelty_score": 1.0,
+      "lean_code": "theorem lehmer_totient_conjecture (n : ℕ) (hn : 2 ≤ n) (hdvd : Nat.totient n ∣ (n - 1)) : Nat.Prime n := by\n  sorry"
+    }
+  ]
+}

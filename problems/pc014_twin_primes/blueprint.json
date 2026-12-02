@@ -68,10 +68,12 @@
       "status": "verified",
       "deps": [],
       "baseline_reprove_rate": 0.22,
-      "novelty_score": 0.40,
+      "novelty_score": 0.4,
       "salt": "18490001aa11bb22",
       "timestamp": "2026-12-02T02:16:00Z",
-      "lean_code": "lemma twin_prime_mod6_eq_5 {p : ℕ} (hp5 : 5 ≤ p) (htp : IsTwinPrime p) : p % 6 = 5 := by ..."
+      "lean_code": "lemma twin_prime_mod6_eq_5 {p : ℕ} (hp5 : 5 ≤ p) (htp : IsTwinPrime p) : p % 6 = 5 := by ...",
+      "node_kind": "VERIFIED_ANCHOR",
+      "difficulty_score": 20
     },
     {
       "id": "TP2",
@@ -87,7 +89,9 @@
       "novelty_score": 0.15,
       "salt": "18490002cc33dd44",
       "timestamp": "2026-12-02T02:17:00Z",
-      "lean_code": "lemma twin_prime_witness_chain :\n    IsTwinPrime 3 ∧ IsTwinPrime 5 ∧ IsTwinPrime 11 ∧ IsTwinPrime 29 ∧ IsTwinPrime 101 ∧ IsTwinPrime 197 := by\n  unfold IsTwinPrime; decide"
+      "lean_code": "lemma twin_prime_witness_chain :\n    IsTwinPrime 3 ∧ IsTwinPrime 5 ∧ IsTwinPrime 11 ∧ IsTwinPrime 29 ∧ IsTwinPrime 101 ∧ IsTwinPrime 197 := by\n  unfold IsTwinPrime; decide",
+      "node_kind": "VERIFIED_ANCHOR",
+      "difficulty_score": 20
     },
     {
       "id": "TP3",
@@ -97,10 +101,15 @@
       "author": null,
       "tx_type": "OPEN",
       "status": "open",
-      "deps": ["TP1", "TP2"],
+      "deps": [
+        "TP1",
+        "TP2"
+      ],
       "baseline_reprove_rate": 0.002,
       "novelty_score": 0.92,
-      "lean_code": "theorem polymath8b_prime_gap_246 : HasBoundedPrimeGap 246 := by\n  sorry"
+      "lean_code": "theorem polymath8b_prime_gap_246 : HasBoundedPrimeGap 246 := by\n  sorry",
+      "node_kind": "KNOWN_FORMALIZE",
+      "difficulty_score": 48
     },
     {
       "id": "TP4",
@@ -110,10 +119,14 @@
       "author": null,
       "tx_type": "OPEN",
       "status": "open",
-      "deps": ["TP3"],
+      "deps": [
+        "TP3"
+      ],
       "baseline_reprove_rate": 0.001,
       "novelty_score": 1.0,
-      "lean_code": "theorem prime_gap_record_target_244 : HasBoundedPrimeGap 244 := by\n  sorry"
+      "lean_code": "theorem prime_gap_record_target_244 : HasBoundedPrimeGap 244 := by\n  sorry",
+      "node_kind": "RECORD_RACE",
+      "difficulty_score": 92
     },
     {
       "id": "MAIN",
@@ -123,10 +136,17 @@
       "author": null,
       "tx_type": "OPEN",
       "status": "open",
-      "deps": ["TP1", "TP3", "TP4"],
+      "deps": [
+        "TP1",
+        "TP3",
+        "TP4"
+      ],
       "baseline_reprove_rate": 0.001,
       "novelty_score": 1.0,
-      "lean_code": "theorem twin_prime_conjecture : ∀ N : ℕ, ∃ p : ℕ, N ≤ p ∧ IsTwinPrime p := by\n  sorry"
+      "lean_code": "theorem twin_prime_conjecture : ∀ N : ℕ, ∃ p : ℕ, N ≤ p ∧ IsTwinPrime p := by\n  sorry",
+      "node_kind": "OPEN_CONJECTURE",
+      "difficulty_score": 96
     }
-  ]
+  ],
+  "difficulty_score": 98
 }

@@ -34,7 +34,9 @@
       "novelty_score": 0.25,
       "salt": "19120004aa11bb22",
       "timestamp": "2026-12-02T02:20:30Z",
-      "lean_code": "lemma n_sq_plus_one_mod4_ne_3 (n : ℕ) : (n ^ 2 + 1) % 4 ≠ 3 := by ..."
+      "lean_code": "lemma n_sq_plus_one_mod4_ne_3 (n : ℕ) : (n ^ 2 + 1) % 4 ≠ 3 := by ...",
+      "node_kind": "VERIFIED_ANCHOR",
+      "difficulty_score": 20
     },
     {
       "id": "LN2",
@@ -46,11 +48,13 @@
       "tx_type": "PROVE",
       "status": "verified",
       "deps": [],
-      "baseline_reprove_rate": 0.70,
+      "baseline_reprove_rate": 0.7,
       "novelty_score": 0.15,
       "salt": "19120004cc33dd44",
       "timestamp": "2026-12-02T02:20:45Z",
-      "lean_code": "lemma n_sq_plus_one_prime_witnesses :\n    Nat.Prime (1 ^ 2 + 1) ∧ Nat.Prime (2 ^ 2 + 1) ∧ ... := by decide"
+      "lean_code": "lemma n_sq_plus_one_prime_witnesses :\n    Nat.Prime (1 ^ 2 + 1) ∧ Nat.Prime (2 ^ 2 + 1) ∧ ... := by decide",
+      "node_kind": "VERIFIED_ANCHOR",
+      "difficulty_score": 20
     },
     {
       "id": "LN3",
@@ -60,10 +64,15 @@
       "author": null,
       "tx_type": "OPEN",
       "status": "open",
-      "deps": ["LN1", "LN2"],
+      "deps": [
+        "LN1",
+        "LN2"
+      ],
       "baseline_reprove_rate": 0.002,
       "novelty_score": 0.92,
-      "lean_code": "theorem iwaniec_n_sq_plus_one_semiprimes :\n    ∀ N : ℕ, ∃ n : ℕ, N ≤ n ∧\n      (Nat.Prime (n ^ 2 + 1) ∨ ∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ p * q = n ^ 2 + 1) := by\n  sorry"
+      "lean_code": "theorem iwaniec_n_sq_plus_one_semiprimes :\n    ∀ N : ℕ, ∃ n : ℕ, N ≤ n ∧\n      (Nat.Prime (n ^ 2 + 1) ∨ ∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ p * q = n ^ 2 + 1) := by\n  sorry",
+      "node_kind": "KNOWN_FORMALIZE",
+      "difficulty_score": 48
     },
     {
       "id": "MAIN",
@@ -73,10 +82,17 @@
       "author": null,
       "tx_type": "OPEN",
       "status": "open",
-      "deps": ["LN1", "LN2", "LN3"],
+      "deps": [
+        "LN1",
+        "LN2",
+        "LN3"
+      ],
       "baseline_reprove_rate": 0.001,
       "novelty_score": 1.0,
-      "lean_code": "theorem landau_n_sq_plus_one_primes :\n    ∀ N : ℕ, ∃ n : ℕ, N ≤ n ∧ Nat.Prime (n ^ 2 + 1) := by\n  sorry"
+      "lean_code": "theorem landau_n_sq_plus_one_primes :\n    ∀ N : ℕ, ∃ n : ℕ, N ≤ n ∧ Nat.Prime (n ^ 2 + 1) := by\n  sorry",
+      "node_kind": "OPEN_CONJECTURE",
+      "difficulty_score": 96
     }
-  ]
+  ],
+  "difficulty_score": 98
 }

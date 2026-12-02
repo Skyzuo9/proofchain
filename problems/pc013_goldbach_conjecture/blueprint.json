@@ -32,10 +32,12 @@
       "status": "verified",
       "deps": [],
       "baseline_reprove_rate": 0.45,
-      "novelty_score": 0.20,
+      "novelty_score": 0.2,
       "salt": "17420001aa99bb11",
       "timestamp": "2026-12-02T02:15:00Z",
-      "lean_code": "lemma goldbach_verified_up_to_100 :\n    ∀ k : Fin 51, 2 ≤ k.val →\n      ∃ p : Fin 101, p.val ≤ 2 * k.val ∧ Nat.Prime p.val ∧ Nat.Prime (2 * k.val - p.val) := by\n  decide"
+      "lean_code": "lemma goldbach_verified_up_to_100 :\n    ∀ k : Fin 51, 2 ≤ k.val →\n      ∃ p : Fin 101, p.val ≤ 2 * k.val ∧ Nat.Prime p.val ∧ Nat.Prime (2 * k.val - p.val) := by\n  decide",
+      "node_kind": "VERIFIED_ANCHOR",
+      "difficulty_score": 20
     },
     {
       "id": "G2",
@@ -47,10 +49,12 @@
       "status": "verified",
       "deps": [],
       "baseline_reprove_rate": 0.35,
-      "novelty_score": 0.30,
+      "novelty_score": 0.3,
       "salt": "17420002cc88dd22",
       "timestamp": "2026-12-02T02:16:00Z",
-      "lean_code": "lemma goldbach_pair_both_odd {n p q : ℕ} (hn : 6 ≤ n) (heven : n % 2 = 0)\n    (hp : Nat.Prime p) (hq : Nat.Prime q) (hsum : p + q = n) : p % 2 = 1 ∧ q % 2 = 1 := by ..."
+      "lean_code": "lemma goldbach_pair_both_odd {n p q : ℕ} (hn : 6 ≤ n) (heven : n % 2 = 0)\n    (hp : Nat.Prime p) (hq : Nat.Prime q) (hsum : p + q = n) : p % 2 = 1 ∧ q % 2 = 1 := by ...",
+      "node_kind": "VERIFIED_ANCHOR",
+      "difficulty_score": 20
     },
     {
       "id": "G3",
@@ -60,10 +64,15 @@
       "author": null,
       "tx_type": "OPEN",
       "status": "open",
-      "deps": ["G1", "G2"],
+      "deps": [
+        "G1",
+        "G2"
+      ],
       "baseline_reprove_rate": 0.002,
       "novelty_score": 0.92,
-      "lean_code": "theorem helfgott_weak_goldbach (n : ℕ) (hn : 7 ≤ n) (hodd : n % 2 = 1) :\n    ∃ p q r : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ Nat.Prime r ∧ p + q + r = n := by\n  sorry"
+      "lean_code": "theorem helfgott_weak_goldbach (n : ℕ) (hn : 7 ≤ n) (hodd : n % 2 = 1) :\n    ∃ p q r : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ Nat.Prime r ∧ p + q + r = n := by\n  sorry",
+      "node_kind": "KNOWN_FORMALIZE",
+      "difficulty_score": 48
     },
     {
       "id": "G4",
@@ -73,10 +82,15 @@
       "author": null,
       "tx_type": "OPEN",
       "status": "open",
-      "deps": ["G1", "G2"],
+      "deps": [
+        "G1",
+        "G2"
+      ],
       "baseline_reprove_rate": 0.001,
       "novelty_score": 0.96,
-      "lean_code": "theorem chen_one_plus_two (n : ℕ) (hn : 4 ≤ n) (heven : n % 2 = 0) :\n    ∃ p m : ℕ, Nat.Prime p ∧ IsPrimeOrSemiprime m ∧ p + m = n := by\n  sorry"
+      "lean_code": "theorem chen_one_plus_two (n : ℕ) (hn : 4 ≤ n) (heven : n % 2 = 0) :\n    ∃ p m : ℕ, Nat.Prime p ∧ IsPrimeOrSemiprime m ∧ p + m = n := by\n  sorry",
+      "node_kind": "KNOWN_FORMALIZE",
+      "difficulty_score": 48
     },
     {
       "id": "MAIN",
@@ -86,10 +100,18 @@
       "author": null,
       "tx_type": "OPEN",
       "status": "open",
-      "deps": ["G1", "G2", "G3", "G4"],
+      "deps": [
+        "G1",
+        "G2",
+        "G3",
+        "G4"
+      ],
       "baseline_reprove_rate": 0.001,
       "novelty_score": 1.0,
-      "lean_code": "theorem goldbach_strong_conjecture (n : ℕ) (hn : 4 ≤ n) (heven : n % 2 = 0) :\n    IsGoldbachEven n := by\n  sorry"
+      "lean_code": "theorem goldbach_strong_conjecture (n : ℕ) (hn : 4 ≤ n) (heven : n % 2 = 0) :\n    IsGoldbachEven n := by\n  sorry",
+      "node_kind": "OPEN_CONJECTURE",
+      "difficulty_score": 96
     }
-  ]
+  ],
+  "difficulty_score": 98
 }

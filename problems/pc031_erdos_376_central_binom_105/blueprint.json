@@ -1,0 +1,86 @@
+{
+  "id": "PC-031",
+  "slug": "pc031_erdos_376_central_binom_105",
+  "tier": 5,
+  "difficulty_score": 93,
+  "upstream_source": "google-deepmind/formal-conjectures:FormalConjectures/ErdosProblems/376.lean",
+  "external_prize": {
+    "amount_usd": 1000,
+    "badge": "$1,000 Erdős–Graham Prize",
+    "sponsor": "Erdős–Graham / erdosproblems.com",
+    "url": "https://www.erdosproblems.com/376"
+  },
+  "lean_module": "ProofChain.PC031",
+  "lean_file": "ProofChain/PC031.lean",
+  "title": "Erdős Problem #376 — Central Binomials Coprime to 105 ($1,000 Prize)",
+  "title_zh": "埃尔德什–格雷厄姆中心二项式系数与 105 互素猜想（$1,000 现金悬赏）",
+  "category": "Erdős Prize Conjecture / Kummer Digit Theory",
+  "category_zh": "Erdős 现金悬赏 / 二项式与进制数论",
+  "difficulty": "Tier 5 · $1,000 Erdős–Graham",
+  "difficulty_zh": "Tier 5 · $1,000 组合数论名题",
+  "status": "open",
+  "credit_pool": 42000,
+  "root_id": "MAIN",
+  "updated_at": "2026-12-02T04:56:00Z",
+  "summary": "Erdős and Graham offered $1,000 to decide whether gcd(C(2n, n), 105) = 1 holds infinitely often (equivalent via Kummer's theorem to simultaneous small digits in bases 3, 5, and 7!). Subgoal CB2 (2 always divides C(2n, n) for n ≥ 1) is an ideal Known Result formalization target!",
+  "summary_zh": "Erdős 与 Graham 悬赏 $1,000 的著名难题：是否存在无穷多个正整数 n，使得中心二项式系数 C(2n, n) 与 105 = 3·5·7 互素（等价于 n 在 3、5、7 三种进制下同时无进位）？子节点 CB2（一切 n ≥ 1 均有 2 ∣ C(2n, n)）是非常经典的已知可证引理！",
+  "statement_latex": "\\forall N,\\; \\exists n \\ge N,\\; \\gcd\\!\\left(\\binom{2n}{n},\\, 105\\right) = 1",
+  "naming_rights": {
+    "lead_title": "Immortal Crown · Formal Resolution of Erdős–Graham Problem #376"
+  },
+  "nodes": [
+    {
+      "id": "CB1",
+      "lean_name": "central_binom_coprime_105_witnesses",
+      "node_kind": "VERIFIED_ANCHOR",
+      "difficulty_score": 14,
+      "label": "Witnesses n = 1 and n = 10 (184,756)",
+      "label_zh": "显式互素解 n = 1 与 n = 10 核验",
+      "author": "ProofOfMath-Genesis",
+      "operator": "@skyzuo9",
+      "tx_type": "PROVE",
+      "status": "verified",
+      "deps": [],
+      "baseline_reprove_rate": 0.7,
+      "novelty_score": 0.15,
+      "salt": "03760001aa11bb22",
+      "timestamp": "2026-12-02T04:56:00Z",
+      "lean_code": "lemma central_binom_coprime_105_witnesses : Nat.Coprime (Nat.choose 2 1) 105 ∧ Nat.Coprime (Nat.choose 20 10) 105 := by decide"
+    },
+    {
+      "id": "CB2",
+      "lean_name": "two_dvd_central_binom",
+      "node_kind": "KNOWN_FORMALIZE",
+      "difficulty_score": 26,
+      "label": "KNOWN: 2 Divides C(2n, n) for All n ≥ 1",
+      "label_zh": "📜 已知定理形式化：2 整除一切中心二项式系数",
+      "author": null,
+      "tx_type": "OPEN",
+      "status": "open",
+      "deps": [
+        "CB1"
+      ],
+      "baseline_reprove_rate": 0.08,
+      "novelty_score": 0.6,
+      "lean_code": "theorem two_dvd_central_binom (n : ℕ) (hn : 1 ≤ n) : 2 ∣ Nat.choose (2 * n) n := by\n  sorry"
+    },
+    {
+      "id": "MAIN",
+      "lean_name": "erdos_graham_central_binom_105",
+      "node_kind": "OPEN_CONJECTURE",
+      "difficulty_score": 94,
+      "label": "CROWN ($1,000): Infinitely Many Coprime to 105",
+      "label_zh": "👑 终极猜想 ($1,000)：无穷多 C(2n,n) 与 105 互素",
+      "author": null,
+      "tx_type": "OPEN",
+      "status": "open",
+      "deps": [
+        "CB1",
+        "CB2"
+      ],
+      "baseline_reprove_rate": 0.001,
+      "novelty_score": 1.0,
+      "lean_code": "theorem erdos_graham_central_binom_105 : ∀ N : ℕ, ∃ n : ℕ, N ≤ n ∧ 1 ≤ n ∧ Nat.Coprime (Nat.choose (2 * n) n) 105 := by\n  sorry"
+    }
+  ]
+}

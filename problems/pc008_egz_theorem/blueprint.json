@@ -31,10 +31,12 @@
       "status": "verified",
       "deps": [],
       "baseline_reprove_rate": 0.55,
-      "novelty_score": 0.20,
+      "novelty_score": 0.2,
       "salt": "88011234abcd5678",
       "timestamp": "2026-11-21T05:00:00Z",
-      "lean_code": "lemma egz_n_eq_2 (f : Fin 3 → ℤ) : ∃ i j : Fin 3, i < j ∧ (2 : ℤ) ∣ (f i + f j) := by ..."
+      "lean_code": "lemma egz_n_eq_2 (f : Fin 3 → ℤ) : ∃ i j : Fin 3, i < j ∧ (2 : ℤ) ∣ (f i + f j) := by ...",
+      "node_kind": "VERIFIED_ANCHOR",
+      "difficulty_score": 20
     },
     {
       "id": "G2",
@@ -47,10 +49,12 @@
       "status": "verified",
       "deps": [],
       "baseline_reprove_rate": 0.08,
-      "novelty_score": 0.60,
+      "novelty_score": 0.6,
       "salt": "88029876fedc5432",
       "timestamp": "2026-11-21T05:30:00Z",
-      "lean_code": "lemma egz_n_eq_3 (f : Fin 5 → ℤ) : ∃ i j k : Fin 5, i < j ∧ j < k ∧ (3 : ℤ) ∣ (f i + f j + f k) := by ..."
+      "lean_code": "lemma egz_n_eq_3 (f : Fin 5 → ℤ) : ∃ i j k : Fin 5, i < j ∧ j < k ∧ (3 : ℤ) ∣ (f i + f j + f k) := by ...",
+      "node_kind": "VERIFIED_ANCHOR",
+      "difficulty_score": 20
     },
     {
       "id": "G3",
@@ -63,7 +67,9 @@
       "deps": [],
       "baseline_reprove_rate": 0.004,
       "novelty_score": 0.92,
-      "lean_code": "lemma egz_prime_case (p : ℕ) (hp : Nat.Prime p) (f : Fin (2 * p - 1) → ℤ) : ... := by sorry"
+      "lean_code": "lemma egz_prime_case (p : ℕ) (hp : Nat.Prime p) (f : Fin (2 * p - 1) → ℤ) : ... := by sorry",
+      "node_kind": "KNOWN_FORMALIZE",
+      "difficulty_score": 35
     },
     {
       "id": "MAIN",
@@ -73,10 +79,17 @@
       "author": null,
       "tx_type": "OPEN",
       "status": "open",
-      "deps": ["G1", "G2", "G3"],
+      "deps": [
+        "G1",
+        "G2",
+        "G3"
+      ],
       "baseline_reprove_rate": 0.008,
       "novelty_score": 0.88,
-      "lean_code": "theorem erdos_ginzburg_ziv (n : ℕ) (hn : 1 ≤ n) (f : Fin (2 * n - 1) → ℤ) : ... := by sorry"
+      "lean_code": "theorem erdos_ginzburg_ziv (n : ℕ) (hn : 1 ≤ n) (f : Fin (2 * n - 1) → ℤ) : ... := by sorry",
+      "node_kind": "KNOWN_FORMALIZE",
+      "difficulty_score": 35
     }
-  ]
+  ],
+  "difficulty_score": 45
 }

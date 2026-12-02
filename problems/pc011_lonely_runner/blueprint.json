@@ -32,10 +32,12 @@
       "status": "verified",
       "deps": [],
       "baseline_reprove_rate": 0.28,
-      "novelty_score": 0.30,
+      "novelty_score": 0.3,
       "salt": "1101fedcba987654",
       "timestamp": "2026-11-21T07:20:00Z",
-      "lean_code": "lemma lonely_runner_k1 (v : Fin 1 → ℕ) (hpos : ∀ i, 0 < v i) : ∃ t : ℚ, IsLonelyAt v t := by ..."
+      "lean_code": "lemma lonely_runner_k1 (v : Fin 1 → ℕ) (hpos : ∀ i, 0 < v i) : ∃ t : ℚ, IsLonelyAt v t := by ...",
+      "node_kind": "VERIFIED_ANCHOR",
+      "difficulty_score": 20
     },
     {
       "id": "MAIN",
@@ -45,10 +47,15 @@
       "author": null,
       "tx_type": "OPEN",
       "status": "open",
-      "deps": ["LR1"],
+      "deps": [
+        "LR1"
+      ],
       "baseline_reprove_rate": 0.001,
       "novelty_score": 1.0,
-      "lean_code": "theorem lonely_runner_k7_frontier (v : Fin 7 → ℕ) (hpos : ∀ i, 0 < v i) (hinj : Function.Injective v) : ∃ t : ℚ, IsLonelyAt v t := by sorry"
+      "lean_code": "theorem lonely_runner_k7_frontier (v : Fin 7 → ℕ) (hpos : ∀ i, 0 < v i) (hinj : Function.Injective v) : ∃ t : ℚ, IsLonelyAt v t := by sorry",
+      "node_kind": "OPEN_CONJECTURE",
+      "difficulty_score": 96
     }
-  ]
+  ],
+  "difficulty_score": 86
 }

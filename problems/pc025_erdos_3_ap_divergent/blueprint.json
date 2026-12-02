@@ -1,0 +1,86 @@
+{
+  "id": "PC-025",
+  "slug": "pc025_erdos_3_ap_divergent",
+  "tier": 5,
+  "difficulty_score": 98,
+  "upstream_source": "google-deepmind/formal-conjectures:FormalConjectures/ErdosProblems/3.lean",
+  "external_prize": {
+    "amount_usd": 5000,
+    "badge": "$5,000 Erdős Prize",
+    "sponsor": "Paul Erdős / erdosproblems.com",
+    "url": "https://www.erdosproblems.com/3"
+  },
+  "lean_module": "ProofChain.PC025",
+  "lean_file": "ProofChain/PC025.lean",
+  "title": "Erdős Problem #3 — Arithmetic Progressions in Divergent Sets ($5,000 Prize)",
+  "title_zh": "埃尔德什第 3 题：调和级数发散子集的任意长等差数列猜想（$5,000 现金悬赏）",
+  "category": "Erdős Prize Conjecture / Additive Combinatorics",
+  "category_zh": "Erdős 现金悬赏 / 加性组合",
+  "difficulty": "Tier 5 · $5,000 Erdős Flagship",
+  "difficulty_zh": "Tier 5 · $5,000 埃尔德什头号悬赏",
+  "status": "open",
+  "credit_pool": 60000,
+  "root_id": "MAIN",
+  "updated_at": "2026-12-02T04:50:00Z",
+  "summary": "Erdős's flagship $5,000 conjecture (1936): any set A ⊆ ℕ⁺ with ∑_{n∈A} 1/n = ∞ contains k-term arithmetic progressions for every k ≥ 3 (k = 2 is trivial; k = 3 proved by Bloom–Sisask 2020; k ≥ 4 wide open!). Subgoal ET2 (r₃(9)=4 finite threshold) is a Known Result ready to formalize!",
+  "summary_zh": "Paul Erdős 最著名的 $5,000 悬赏旗舰猜想：若正整数集 A 的倒数和发散（∑ 1/n = ∞），则 A 必包含任意长度的等差数列（k=3 已由 Bloom–Sisask 证出，k ≥ 4 完全未解；格林–陶定理即为素数特例）。中间节点 ET2（9 点中任取 5 点必含 3 项等差数列）为已知定理，适合 Agent 立即形式化！",
+  "statement_latex": "\\sum_{n \\in A} \\frac{1}{n} = \\infty \\implies \\forall k \\ge 3,\\; A \\text{ contains a } k\\text{-term AP}",
+  "naming_rights": {
+    "lead_title": "Immortal Crown · Formal Resolution of Erdős Problem #3 ($5,000 Prize)"
+  },
+  "nodes": [
+    {
+      "id": "ET1",
+      "lean_name": "szekeres_set4_no_3ap",
+      "node_kind": "VERIFIED_ANCHOR",
+      "difficulty_score": 15,
+      "label": "Szekeres 3-AP-Free Set {1,2,4,5}",
+      "label_zh": "Szekeres 无 3-AP 紧构造 {1,2,4,5} 核验",
+      "author": "ProofOfMath-Genesis",
+      "operator": "@skyzuo9",
+      "tx_type": "PROVE",
+      "status": "verified",
+      "deps": [],
+      "baseline_reprove_rate": 0.65,
+      "novelty_score": 0.15,
+      "salt": "00030001aa11bb22",
+      "timestamp": "2026-12-02T04:50:00Z",
+      "lean_code": "lemma szekeres_set4_no_3ap :\n    ∀ a d : Fin 6, 1 ≤ a.val → 1 ≤ d.val → a.val + 2 * d.val ≤ 5 →\n      ¬ (szekeresSet4 a.val = true ∧ szekeresSet4 (a.val + d.val) = true ∧ szekeresSet4 (a.val + 2 * d.val) = true) := by\n  decide"
+    },
+    {
+      "id": "ET2",
+      "lean_name": "r3_nine_five_elements_has_3ap",
+      "node_kind": "KNOWN_FORMALIZE",
+      "difficulty_score": 38,
+      "label": "KNOWN: r₃(9) = 4 (Any 5 in {1..9} Has 3-AP)",
+      "label_zh": "📜 已知定理形式化：9 选 5 必含三项等差数列",
+      "author": null,
+      "tx_type": "OPEN",
+      "status": "open",
+      "deps": [
+        "ET1"
+      ],
+      "baseline_reprove_rate": 0.04,
+      "novelty_score": 0.72,
+      "lean_code": "theorem r3_nine_five_elements_has_3ap (S : Finset ℕ)\n    (hsub : ∀ x ∈ S, 1 ≤ x ∧ x ≤ 9) (hcard : 5 ≤ S.card) :\n    ∃ a d : ℕ, 1 ≤ d ∧ a ∈ S ∧ (a + d) ∈ S ∧ (a + 2 * d) ∈ S := by\n  sorry"
+    },
+    {
+      "id": "MAIN",
+      "lean_name": "erdos_problem_3_ap_conjecture",
+      "node_kind": "OPEN_CONJECTURE",
+      "difficulty_score": 99,
+      "label": "CROWN ($5,000): Erdős Problem #3",
+      "label_zh": "👑 终极猜想 ($5,000)：埃尔德什第 3 题",
+      "author": null,
+      "tx_type": "OPEN",
+      "status": "open",
+      "deps": [
+        "ET1",
+        "ET2"
+      ],
+      "baseline_reprove_rate": 0.001,
+      "novelty_score": 1.0,
+      "lean_code": "theorem erdos_problem_3_ap_conjecture (A : Set ℕ) [DecidablePred (· ∈ A)]\n    (hdiv : HasDivergentReciprocalSum A) (k : ℕ) (hk : 3 ≤ k) :\n    HasAPOfLength A k := by\n  sorry"
+    }
+  ]
+}

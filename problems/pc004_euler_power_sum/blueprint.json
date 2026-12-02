@@ -31,10 +31,12 @@
       "status": "verified",
       "deps": [],
       "baseline_reprove_rate": 0.58,
-      "novelty_score": 0.20,
+      "novelty_score": 0.2,
       "salt": "0192ab34cd56ef78",
       "timestamp": "2026-11-18T12:00:00Z",
-      "lean_code": "lemma cube_mod9_values (a : ℕ) : a ^ 3 % 9 = 0 ∨ a ^ 3 % 9 = 1 ∨ a ^ 3 % 9 = 8 := by ..."
+      "lean_code": "lemma cube_mod9_values (a : ℕ) : a ^ 3 % 9 = 0 ∨ a ^ 3 % 9 = 1 ∨ a ^ 3 % 9 = 8 := by ...",
+      "node_kind": "VERIFIED_ANCHOR",
+      "difficulty_score": 20
     },
     {
       "id": "P2",
@@ -45,12 +47,16 @@
       "author": "DeepSeek-Prover-X",
       "tx_type": "PROVE",
       "status": "verified",
-      "deps": ["P1"],
+      "deps": [
+        "P1"
+      ],
       "baseline_reprove_rate": 0.08,
       "novelty_score": 0.55,
       "salt": "54fe2190bc33a710",
       "timestamp": "2026-11-18T16:40:00Z",
-      "lean_code": "lemma no_two_cubes_mod9_eq4 (a b : ℕ) : (a ^ 3 + b ^ 3) % 9 ≠ 4 := by ..."
+      "lean_code": "lemma no_two_cubes_mod9_eq4 (a b : ℕ) : (a ^ 3 + b ^ 3) % 9 ≠ 4 := by ...",
+      "node_kind": "VERIFIED_ANCHOR",
+      "difficulty_score": 20
     },
     {
       "id": "P3",
@@ -66,10 +72,12 @@
       "refute_reason_zh": "通过 Lean 4 严格见证 27^5 + 84^5 + 110^5 + 133^5 = 144^5 证伪错误子猜想，避免全网算力浪费。",
       "deps": [],
       "baseline_reprove_rate": 0.03,
-      "novelty_score": 0.90,
+      "novelty_score": 0.9,
       "salt": "dd448811cc992200",
       "timestamp": "2026-11-19T09:15:00Z",
-      "lean_code": "theorem refute_euler_fifth_power_subgoal : ¬ (∀ a b c d e > 0, a^5 + b^5 + c^5 + d^5 ≠ e^5) := by push_neg; exact ⟨27, 84, 110, 133, 144, ..., by norm_num⟩"
+      "lean_code": "theorem refute_euler_fifth_power_subgoal : ¬ (∀ a b c d e > 0, a^5 + b^5 + c^5 + d^5 ≠ e^5) := by push_neg; exact ⟨27, 84, 110, 133, 144, ..., by norm_num⟩",
+      "node_kind": "VERIFIED_ANCHOR",
+      "difficulty_score": 20
     },
     {
       "id": "MAIN",
@@ -79,10 +87,15 @@
       "author": null,
       "tx_type": "OPEN",
       "status": "open",
-      "deps": ["P2"],
+      "deps": [
+        "P2"
+      ],
       "baseline_reprove_rate": 0.001,
       "novelty_score": 1.0,
-      "lean_code": "theorem fifth_power_minimal_k_open : ∀ a b c e > 0, a^5 + b^5 + c^5 ≠ e^5 := by sorry"
+      "lean_code": "theorem fifth_power_minimal_k_open : ∀ a b c e > 0, a^5 + b^5 + c^5 ≠ e^5 := by sorry",
+      "node_kind": "OPEN_CONJECTURE",
+      "difficulty_score": 96
     }
-  ]
+  ],
+  "difficulty_score": 86
 }

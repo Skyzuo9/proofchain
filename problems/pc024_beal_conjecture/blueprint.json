@@ -32,10 +32,12 @@
       "status": "verified",
       "deps": [],
       "baseline_reprove_rate": 0.75,
-      "novelty_score": 0.10,
+      "novelty_score": 0.1,
       "salt": "19930001aa11bb22",
       "timestamp": "2026-12-02T02:25:30Z",
-      "lean_code": "lemma beal_exponent_two_sharpness : 3 ^ 2 + 4 ^ 2 = 5 ^ 2 ∧ Nat.gcd 3 (Nat.gcd 4 5) = 1 := by\n  decide"
+      "lean_code": "lemma beal_exponent_two_sharpness : 3 ^ 2 + 4 ^ 2 = 5 ^ 2 ∧ Nat.gcd 3 (Nat.gcd 4 5) = 1 := by\n  decide",
+      "node_kind": "VERIFIED_ANCHOR",
+      "difficulty_score": 20
     },
     {
       "id": "BL2",
@@ -46,11 +48,13 @@
       "tx_type": "PROVE",
       "status": "verified",
       "deps": [],
-      "baseline_reprove_rate": 0.70,
+      "baseline_reprove_rate": 0.7,
       "novelty_score": 0.15,
       "salt": "19930002cc33dd44",
       "timestamp": "2026-12-02T02:25:45Z",
-      "lean_code": "lemma beal_noncoprime_solution_witness : 3 ^ 3 + 6 ^ 3 = 3 ^ 5 ∧ 1 < Nat.gcd 3 (Nat.gcd 6 3) := by\n  decide"
+      "lean_code": "lemma beal_noncoprime_solution_witness : 3 ^ 3 + 6 ^ 3 = 3 ^ 5 ∧ 1 < Nat.gcd 3 (Nat.gcd 6 3) := by\n  decide",
+      "node_kind": "VERIFIED_ANCHOR",
+      "difficulty_score": 20
     },
     {
       "id": "BL3",
@@ -60,10 +64,14 @@
       "author": null,
       "tx_type": "OPEN",
       "status": "open",
-      "deps": ["BL1"],
+      "deps": [
+        "BL1"
+      ],
       "baseline_reprove_rate": 0.015,
       "novelty_score": 0.85,
-      "lean_code": "theorem fermat_fourth_power_descent (A B C : ℕ)\n    (hA : 0 < A) (hB : 0 < B) (hC : 0 < C) :\n    A ^ 4 + B ^ 4 ≠ C ^ 2 := by\n  sorry"
+      "lean_code": "theorem fermat_fourth_power_descent (A B C : ℕ)\n    (hA : 0 < A) (hB : 0 < B) (hC : 0 < C) :\n    A ^ 4 + B ^ 4 ≠ C ^ 2 := by\n  sorry",
+      "node_kind": "KNOWN_FORMALIZE",
+      "difficulty_score": 48
     },
     {
       "id": "MAIN",
@@ -73,10 +81,23 @@
       "author": null,
       "tx_type": "OPEN",
       "status": "open",
-      "deps": ["BL1", "BL2", "BL3"],
+      "deps": [
+        "BL1",
+        "BL2",
+        "BL3"
+      ],
       "baseline_reprove_rate": 0.001,
       "novelty_score": 1.0,
-      "lean_code": "theorem beal_conjecture (A B C x y z : ℕ)\n    (hA : 0 < A) (hB : 0 < B) (hC : 0 < C)\n    (hx : 3 ≤ x) (hy : 3 ≤ y) (hz : 3 ≤ z)\n    (heq : A ^ x + B ^ y = C ^ z) :\n    1 < Nat.gcd A (Nat.gcd B C) := by\n  sorry"
+      "lean_code": "theorem beal_conjecture (A B C x y z : ℕ)\n    (hA : 0 < A) (hB : 0 < B) (hC : 0 < C)\n    (hx : 3 ≤ x) (hy : 3 ≤ y) (hz : 3 ≤ z)\n    (heq : A ^ x + B ^ y = C ^ z) :\n    1 < Nat.gcd A (Nat.gcd B C) := by\n  sorry",
+      "node_kind": "OPEN_CONJECTURE",
+      "difficulty_score": 96
     }
-  ]
+  ],
+  "external_prize": {
+    "amount_usd": 1000000,
+    "badge": "$1,000,000 AMS Beal Prize",
+    "sponsor": "American Mathematical Society",
+    "url": "https://www.ams.org/prizes-awards/paview.cgi?parent_id=41"
+  },
+  "difficulty_score": 98
 }

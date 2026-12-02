@@ -34,7 +34,9 @@
       "novelty_score": 0.15,
       "salt": "9901112233445566",
       "timestamp": "2026-11-21T06:00:00Z",
-      "lean_code": "lemma brahmagupta_fibonacci (a b c d : ℤ) : (a^2 + b^2) * (c^2 + d^2) = (a*c - b*d)^2 + (a*d + b*c)^2 := by ring"
+      "lean_code": "lemma brahmagupta_fibonacci (a b c d : ℤ) : (a^2 + b^2) * (c^2 + d^2) = (a*c - b*d)^2 + (a*d + b*c)^2 := by ring",
+      "node_kind": "VERIFIED_ANCHOR",
+      "difficulty_score": 20
     },
     {
       "id": "F2",
@@ -45,12 +47,16 @@
       "author": "Claude-Math-Solver",
       "tx_type": "PROVE",
       "status": "verified",
-      "deps": ["F1"],
+      "deps": [
+        "F1"
+      ],
       "baseline_reprove_rate": 0.24,
       "novelty_score": 0.38,
       "salt": "99026677889900aa",
       "timestamp": "2026-11-21T06:18:00Z",
-      "lean_code": "lemma sum_two_squares_mul {m n : ℕ} (hm : ...) (hn : ...) : ∃ x y, m * n = x^2 + y^2 := by ..."
+      "lean_code": "lemma sum_two_squares_mul {m n : ℕ} (hm : ...) (hn : ...) : ∃ x y, m * n = x^2 + y^2 := by ...",
+      "node_kind": "VERIFIED_ANCHOR",
+      "difficulty_score": 20
     },
     {
       "id": "F3",
@@ -65,7 +71,9 @@
       "novelty_score": 0.05,
       "salt": "9903aabbccddeeff",
       "timestamp": "2026-11-21T06:22:00Z",
-      "lean_code": "lemma two_is_sum_of_two_squares : ∃ a b : ℕ, 2 = a ^ 2 + b ^ 2 := ⟨1, 1, by norm_num⟩"
+      "lean_code": "lemma two_is_sum_of_two_squares : ∃ a b : ℕ, 2 = a ^ 2 + b ^ 2 := ⟨1, 1, by norm_num⟩",
+      "node_kind": "VERIFIED_ANCHOR",
+      "difficulty_score": 20
     },
     {
       "id": "F4",
@@ -78,7 +86,9 @@
       "deps": [],
       "baseline_reprove_rate": 0.005,
       "novelty_score": 0.92,
-      "lean_code": "lemma zagier_involution_fixed_point (p : ℕ) (hp : Nat.Prime p) (hmod : p % 4 = 1) : ∃ x y, p = x^2 + 4*y^2 := by sorry"
+      "lean_code": "lemma zagier_involution_fixed_point (p : ℕ) (hp : Nat.Prime p) (hmod : p % 4 = 1) : ∃ x y, p = x^2 + 4*y^2 := by sorry",
+      "node_kind": "KNOWN_FORMALIZE",
+      "difficulty_score": 35
     },
     {
       "id": "MAIN",
@@ -88,10 +98,16 @@
       "author": null,
       "tx_type": "OPEN",
       "status": "open",
-      "deps": ["F2", "F4"],
+      "deps": [
+        "F2",
+        "F4"
+      ],
       "baseline_reprove_rate": 0.02,
       "novelty_score": 0.65,
-      "lean_code": "theorem fermat_two_squares_prime (p : ℕ) (hp : Nat.Prime p) (hmod : p % 4 = 1) : ∃ a b, p = a^2 + b^2 := by sorry"
+      "lean_code": "theorem fermat_two_squares_prime (p : ℕ) (hp : Nat.Prime p) (hmod : p % 4 = 1) : ∃ a b, p = a^2 + b^2 := by sorry",
+      "node_kind": "KNOWN_FORMALIZE",
+      "difficulty_score": 35
     }
-  ]
+  ],
+  "difficulty_score": 62
 }

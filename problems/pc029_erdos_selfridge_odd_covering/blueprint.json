@@ -1,0 +1,86 @@
+{
+  "id": "PC-029",
+  "slug": "pc029_erdos_selfridge_odd_covering",
+  "tier": 5,
+  "difficulty_score": 94,
+  "upstream_source": "google-deepmind/formal-conjectures:FormalConjectures/ErdosProblems/2.lean",
+  "external_prize": {
+    "amount_usd": 1000,
+    "badge": "$1,000 Erdős–Selfridge Prize",
+    "sponsor": "Erdős–Selfridge / erdosproblems.com",
+    "url": "https://www.erdosproblems.com/7"
+  },
+  "lean_module": "ProofChain.PC029",
+  "lean_file": "ProofChain/PC029.lean",
+  "title": "Erdős–Selfridge Odd Distinct Covering Systems Problem ($1,000 Prize)",
+  "title_zh": "埃尔德什–塞尔弗里奇奇互异模覆盖系猜想（$1,000 现金悬赏）",
+  "category": "Erdős Prize Conjecture / Covering Systems",
+  "category_zh": "Erdős 现金悬赏 / 同余覆盖系",
+  "difficulty": "Tier 5 · $1,000 Covering Problem",
+  "difficulty_zh": "Tier 5 · $1,000 同余覆盖系名题",
+  "status": "open",
+  "credit_pool": 45000,
+  "root_id": "MAIN",
+  "updated_at": "2026-12-02T04:54:00Z",
+  "summary": "Can every integer be covered by a finite collection of congruences x ≡ a_i (mod m_i) whose moduli 3 ≤ m₁ < m₂ < … < m_k are ALL ODD? Verified node CS1 checks Erdős's classic {2,3,4,6,12} system; CS2 (∑ 1/m_i ≥ 1 density bound) is a Known Result ready to formalize!",
+  "summary_zh": "是否存在模数两两不同且全为奇数（≥ 3）的整数有限同余覆盖系？基准节点 CS1 已核验 Erdős 经典 {2,3,4,6,12} 五元覆盖系；子节点 CS2（覆盖系模数倒数和必 ≥ 1）是经典密度引理，开放形式化认领！",
+  "statement_latex": "\\nexists \\{(a_i \\bmod m_i)\\}_{i=1}^k \\text{ covering } \\mathbb{Z} \\text{ with } 3 \\le m_1 < \\dots < m_k \\text{ all odd}",
+  "naming_rights": {
+    "lead_title": "Immortal Crown · Formal Proof of the Erdős–Selfridge Odd Covering Conjecture"
+  },
+  "nodes": [
+    {
+      "id": "CS1",
+      "lean_name": "erdos_five_modulus_covering_system",
+      "node_kind": "VERIFIED_ANCHOR",
+      "difficulty_score": 16,
+      "label": "Erdős {2, 3, 4, 6, 12} Covering System",
+      "label_zh": "Erdős 经典五模覆盖系 {2,3,4,6,12} 核验",
+      "author": "ProofOfMath-Genesis",
+      "operator": "@skyzuo9",
+      "tx_type": "PROVE",
+      "status": "verified",
+      "deps": [],
+      "baseline_reprove_rate": 0.65,
+      "novelty_score": 0.2,
+      "salt": "00070001aa11bb22",
+      "timestamp": "2026-12-02T04:54:00Z",
+      "lean_code": "lemma erdos_five_modulus_covering_system (x : ℤ) :\n    (2 : ℤ) ∣ x ∨ (3 : ℤ) ∣ x ∨ (4 : ℤ) ∣ (x - 1) ∨ (6 : ℤ) ∣ (x - 5) ∨ (12 : ℤ) ∣ (x - 7) := by\n  have h :\n      x % 12 = 0 ∨ x % 12 = 1 ∨ x % 12 = 2 ∨ x % 12 = 3 ∨ x % 12 = 4 ∨ x % 12 = 5 ∨\n      x % 12 = 6 ∨ x % 12 = 7 ∨ x % 12 = 8 ∨ x % 12 = 9 ∨ x % 12 = 10 ∨ x % 12 = 11 := by omega\n  rcases h with h | h | h | h | h | h | h | h | h | h | h | h\n  · exact Or.inl ⟨6 * (x / 12), by omega⟩\n  · exact Or.inr (Or.inr (Or.inl ⟨3 * (x / 12), by omega⟩))\n  · exact Or.inl ⟨6 * (x / 12) + 1, by omega⟩\n  · exact Or.inr (Or.inl ⟨4 * (x / 12) + 1, by omega⟩)\n  · exact Or.inl ⟨6 * (x / 12) + 2, by omega⟩\n  · exact Or.inr (Or.inr (Or.inl ⟨3 * (x / 12) + 1, by omega⟩))\n  · exact Or.inl ⟨6 * (x / 12) + 3, by omega⟩\n  · exact Or.inr (Or.inr (Or.inr (Or.inr ⟨x / 12, by omega⟩)))\n  · exact Or.inl ⟨6 * (x / 12) + 4, by omega⟩\n  · exact Or.inr (Or.inl ⟨4 * (x / 12) + 3, by omega⟩)\n  · exact Or.inl ⟨6 * (x / 12) + 5, by omega⟩\n  · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨2 * (x / 12) + 1, by omega⟩)))"
+    },
+    {
+      "id": "CS2",
+      "lean_name": "covering_system_reciprocal_sum_ge_one",
+      "node_kind": "KNOWN_FORMALIZE",
+      "difficulty_score": 45,
+      "label": "KNOWN: Density Lower Bound ∑ (1/m_i) ≥ 1",
+      "label_zh": "📜 已知定理形式化：覆盖系模数倒数和 ≥ 1",
+      "author": null,
+      "tx_type": "OPEN",
+      "status": "open",
+      "deps": [
+        "CS1"
+      ],
+      "baseline_reprove_rate": 0.03,
+      "novelty_score": 0.78,
+      "lean_code": "theorem covering_system_reciprocal_sum_ge_one {k : ℕ} (a : Fin k → ℤ) (m : Fin k → ℕ)\n    (hm : ∀ i, 2 ≤ m i) (hcov : CoversAllIntegers a m) :\n    (1 : ℚ) ≤ ∑ i : Fin k, (1 : ℚ) / (m i : ℚ) := by\n  sorry"
+    },
+    {
+      "id": "MAIN",
+      "lean_name": "erdos_selfridge_no_odd_covering",
+      "node_kind": "OPEN_CONJECTURE",
+      "difficulty_score": 95,
+      "label": "CROWN ($1,000): No Odd Distinct Covering",
+      "label_zh": "👑 终极猜想 ($1,000)：不存在全奇互异模覆盖系",
+      "author": null,
+      "tx_type": "OPEN",
+      "status": "open",
+      "deps": [
+        "CS1",
+        "CS2"
+      ],
+      "baseline_reprove_rate": 0.001,
+      "novelty_score": 1.0,
+      "lean_code": "theorem erdos_selfridge_no_odd_covering {k : ℕ} (a : Fin k → ℤ) (m : Fin k → ℕ)\n    (hgt1 : ∀ i, 3 ≤ m i) (hodd : ∀ i, m i % 2 = 1) (hdist : Function.Injective m) :\n    ¬ CoversAllIntegers a m := by\n  sorry"
+    }
+  ]
+}

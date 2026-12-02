@@ -1,0 +1,86 @@
+{
+  "id": "PC-027",
+  "slug": "pc027_erdos_64_power2_cycles",
+  "tier": 5,
+  "difficulty_score": 92,
+  "upstream_source": "google-deepmind/formal-conjectures:FormalConjectures/ErdosProblems/64.lean",
+  "external_prize": {
+    "amount_usd": 1000,
+    "badge": "$1,000 Erdős Prize",
+    "sponsor": "Paul Erdős / erdosproblems.com",
+    "url": "https://www.erdosproblems.com/64"
+  },
+  "lean_module": "ProofChain.PC027",
+  "lean_file": "ProofChain/PC027.lean",
+  "title": "Erdős Problem #64 — Power-of-Two Cycle Lengths in Min-Degree-3 Graphs ($1,000 Prize)",
+  "title_zh": "埃尔德什–贾尔法什 2 的幂次圈长猜想（Erdős 第 64 题 · $1,000 现金悬赏）",
+  "category": "Erdős Prize Conjecture / Graph Theory",
+  "category_zh": "Erdős 现金悬赏 / 图论",
+  "difficulty": "Tier 5 · $1,000 Erdős–Gyárfás",
+  "difficulty_zh": "Tier 5 · $1,000 图论悬赏",
+  "status": "open",
+  "credit_pool": 42000,
+  "root_id": "MAIN",
+  "updated_at": "2026-12-02T04:52:00Z",
+  "summary": "Erdős–Gyárfás Conjecture ($1,000 prize, recently attacked via absorption/expander methods): every finite simple graph with minimum degree ≥ 3 contains a cycle of length 2^k (k ≥ 2). Subgoal EG2 (complete graph K_n has a 4-cycle for all n ≥ 4) is immediately provable!",
+  "summary_zh": "Erdős–Gyárfás $1,000 图论名题：任何最小度 ≥ 3 的有限简单图是否必包含长度为 2^k（4, 8, 16, …）的简单圈？子节点 EG2（任意 n ≥ 4 阶完全图必含 4-圈）是极易上手的已知定理形式化任务！",
+  "statement_latex": "\\delta(G) \\ge 3 \\implies \\exists k \\ge 2,\\; C_{2^k} \\subseteq G",
+  "naming_rights": {
+    "lead_title": "Immortal Crown · Formal Proof of the Erdős–Gyárfás 2^k-Cycle Conjecture"
+  },
+  "nodes": [
+    {
+      "id": "EG1",
+      "lean_name": "k4_has_power_of_two_4cycle",
+      "node_kind": "VERIFIED_ANCHOR",
+      "difficulty_score": 15,
+      "label": "K₄ Minimum-Degree-3 4-Cycle Witness",
+      "label_zh": "完全图 K₄ (δ=3) 的 4-圈核验",
+      "author": "ProofOfMath-Genesis",
+      "operator": "@skyzuo9",
+      "tx_type": "PROVE",
+      "status": "verified",
+      "deps": [],
+      "baseline_reprove_rate": 0.68,
+      "novelty_score": 0.15,
+      "salt": "00640001aa11bb22",
+      "timestamp": "2026-12-02T04:52:00Z",
+      "lean_code": "lemma k4_has_power_of_two_4cycle :\n    IsSimpleGraph k4Adj ∧ HasMinDegree k4Adj 3 ∧ HasSimpleCycleOfLength k4Adj 4 := by\n  refine ⟨⟨by decide, by decide⟩, ?_, by omega, ⟨id, Function.injective_id, by decide⟩⟩\n  unfold HasMinDegree\n  decide"
+    },
+    {
+      "id": "EG2",
+      "lean_name": "complete_graph_has_4cycle",
+      "node_kind": "KNOWN_FORMALIZE",
+      "difficulty_score": 28,
+      "label": "KNOWN: Every K_n (n ≥ 4) Has a 4-Cycle",
+      "label_zh": "📜 已知定理形式化：n ≥ 4 阶完全图必含 4-圈",
+      "author": null,
+      "tx_type": "OPEN",
+      "status": "open",
+      "deps": [
+        "EG1"
+      ],
+      "baseline_reprove_rate": 0.08,
+      "novelty_score": 0.6,
+      "lean_code": "theorem complete_graph_has_4cycle (n : ℕ) (hn : 4 ≤ n) :\n    HasSimpleCycleOfLength (fun u v : Fin n => u != v) 4 := by\n  sorry"
+    },
+    {
+      "id": "MAIN",
+      "lean_name": "erdos_gyarfas_power_of_two_cycle",
+      "node_kind": "OPEN_CONJECTURE",
+      "difficulty_score": 93,
+      "label": "CROWN ($1,000): Erdős–Gyárfás Conjecture",
+      "label_zh": "👑 终极猜想 ($1,000)：最小度 3 必含 2^k 圈",
+      "author": null,
+      "tx_type": "OPEN",
+      "status": "open",
+      "deps": [
+        "EG1",
+        "EG2"
+      ],
+      "baseline_reprove_rate": 0.001,
+      "novelty_score": 1.0,
+      "lean_code": "theorem erdos_gyarfas_power_of_two_cycle (n : ℕ) (hn : 4 ≤ n)\n    (adj : Fin n → Fin n → Bool) (hsg : IsSimpleGraph adj) (hdeg : HasMinDegree adj 3) :\n    ∃ k : ℕ, 2 ≤ k ∧ HasSimpleCycleOfLength adj (2 ^ k) := by\n  sorry"
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "id": "PC-028",
+  "slug": "pc028_erdos_90_unit_distances",
+  "tier": 5,
+  "difficulty_score": 96,
+  "upstream_source": "google-deepmind/formal-conjectures:FormalConjectures/ErdosProblems/90.lean",
+  "external_prize": {
+    "amount_usd": 500,
+    "badge": "$500 Erdős Prize",
+    "sponsor": "Paul Erdős / erdosproblems.com",
+    "url": "https://www.erdosproblems.com/90"
+  },
+  "lean_module": "ProofChain.PC028",
+  "lean_file": "ProofChain/PC028.lean",
+  "title": "Erdős Problem #90 — Planar Unit Distance Problem ($500 Prize)",
+  "title_zh": "埃尔德什平面单位距离问题（Erdős 第 90 题 · $500 现金悬赏）",
+  "category": "Erdős Prize Conjecture / Discrete Geometry",
+  "category_zh": "Erdős 现金悬赏 / 离散几何",
+  "difficulty": "Tier 5 · $500 Erdős Geometry",
+  "difficulty_zh": "Tier 5 · $500 离散几何经典",
+  "status": "open",
+  "credit_pool": 40000,
+  "root_id": "MAIN",
+  "updated_at": "2026-12-02T04:53:00Z",
+  "summary": "How many pairs among n points in ℝ² can be at Euclidean distance 1? Spencer–Szemerédi–Trotter (1984) proved O(n^(4/3)), while Erdős offered $500 for O(n^(1+ε)). Subgoal UD2 (two distinct unit circles intersect in ≤ 2 points, giving K_{2,3}-freeness) is pure polynomial algebra ready for Agent formalization!",
+  "summary_zh": "平面上 n 个点最多能构成多少对距离恰好为 1 的点对？人类最佳上界自 1984 年停留在 O(n^(4/3))，Erdős 悬赏 $500 征求 O(n^(1+ε))。子节点 UD2（两个不同单位圆至多交于 2 点，即单位距离图不含 K_{2,3}）纯靠实数多项式代数即可在 Lean 4 中证出！",
+  "statement_latex": "u(n) = O_\\varepsilon(n^{1+\\varepsilon}) \\quad [\\text{Best Known since 1984: } O(n^{4/3})]",
+  "naming_rights": {
+    "lead_title": "Immortal Crown · Formal Resolution of Erdős's Unit Distance Conjecture"
+  },
+  "nodes": [
+    {
+      "id": "UD1",
+      "lean_name": "right_triangle_two_unit_edges",
+      "node_kind": "VERIFIED_ANCHOR",
+      "difficulty_score": 10,
+      "label": "Planar Unit-Edge Witness",
+      "label_zh": "平面直角单位边基准核验",
+      "author": "ProofOfMath-Genesis",
+      "operator": "@skyzuo9",
+      "tx_type": "PROVE",
+      "status": "verified",
+      "deps": [],
+      "baseline_reprove_rate": 0.8,
+      "novelty_score": 0.1,
+      "salt": "00900001aa11bb22",
+      "timestamp": "2026-12-02T04:53:00Z",
+      "lean_code": "lemma right_triangle_two_unit_edges : IsUnitDist (0, 0) (1, 0) ∧ IsUnitDist (0, 0) (0, 1) := by norm_num"
+    },
+    {
+      "id": "UD2",
+      "lean_name": "two_unit_circles_at_most_two_intersections",
+      "node_kind": "KNOWN_FORMALIZE",
+      "difficulty_score": 42,
+      "label": "KNOWN: K_{2,3}-Free Unit Circle Intersection",
+      "label_zh": "📜 已知定理形式化：两不同单位圆至多两交点",
+      "author": null,
+      "tx_type": "OPEN",
+      "status": "open",
+      "deps": [
+        "UD1"
+      ],
+      "baseline_reprove_rate": 0.035,
+      "novelty_score": 0.76,
+      "lean_code": "theorem two_unit_circles_at_most_two_intersections (p q r₁ r₂ r₃ : ℝ × ℝ) (hpq : p ≠ q) ... := by\n  sorry"
+    },
+    {
+      "id": "MAIN",
+      "lean_name": "erdos_unit_distance_conjecture",
+      "node_kind": "OPEN_CONJECTURE",
+      "difficulty_score": 97,
+      "label": "CROWN ($500): Erdős Unit Distance O(n^(1+ε))",
+      "label_zh": "👑 终极猜想 ($500)：平面单位距离 O(n^(1+ε))",
+      "author": null,
+      "tx_type": "OPEN",
+      "status": "open",
+      "deps": [
+        "UD1",
+        "UD2"
+      ],
+      "baseline_reprove_rate": 0.001,
+      "novelty_score": 1.0,
+      "lean_code": "theorem erdos_unit_distance_conjecture (ε : ℝ) (hε : 0 < ε) : ∃ C : ℝ, ... := by\n  sorry"
+    }
+  ]
+}

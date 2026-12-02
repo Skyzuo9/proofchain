@@ -35,7 +35,9 @@
       "novelty_score": 0.25,
       "salt": "19490001aa11bb22",
       "timestamp": "2026-12-02T02:25:00Z",
-      "lean_code": "lemma parity3_computable_in_2_gates :\n    ComputableInGates (fun x : Fin 3 → Bool => xor (xor (x 0) (x 1)) (x 2)) 2 := by ..."
+      "lean_code": "lemma parity3_computable_in_2_gates :\n    ComputableInGates (fun x : Fin 3 → Bool => xor (xor (x 0) (x 1)) (x 2)) 2 := by ...",
+      "node_kind": "VERIFIED_ANCHOR",
+      "difficulty_score": 20
     },
     {
       "id": "CK2",
@@ -45,10 +47,14 @@
       "author": null,
       "tx_type": "OPEN",
       "status": "open",
-      "deps": ["CK1"],
-      "baseline_reprove_rate": 0.020,
+      "deps": [
+        "CK1"
+      ],
+      "baseline_reprove_rate": 0.02,
       "novelty_score": 0.85,
-      "lean_code": "theorem shannon_hard_4bit_function_exists :\n    ∃ f : (Fin 4 → Bool) → Bool, ¬ ComputableInGates f 2 := by\n  sorry"
+      "lean_code": "theorem shannon_hard_4bit_function_exists :\n    ∃ f : (Fin 4 → Bool) → Bool, ¬ ComputableInGates f 2 := by\n  sorry",
+      "node_kind": "KNOWN_FORMALIZE",
+      "difficulty_score": 48
     },
     {
       "id": "MAIN",
@@ -58,10 +64,22 @@
       "author": null,
       "tx_type": "OPEN",
       "status": "open",
-      "deps": ["CK1", "CK2"],
+      "deps": [
+        "CK1",
+        "CK2"
+      ],
       "baseline_reprove_rate": 0.001,
       "novelty_score": 1.0,
-      "lean_code": "theorem explicit_4n_circuit_lower_bound (m : ℕ) (hm : 8 ≤ m) :\n    ¬ ComputableInGates (@hasTriangle m) (4 * (m * m)) := by\n  sorry"
+      "lean_code": "theorem explicit_4n_circuit_lower_bound (m : ℕ) (hm : 8 ≤ m) :\n    ¬ ComputableInGates (@hasTriangle m) (4 * (m * m)) := by\n  sorry",
+      "node_kind": "OPEN_CONJECTURE",
+      "difficulty_score": 96
     }
-  ]
+  ],
+  "external_prize": {
+    "amount_usd": 1000000,
+    "badge": "$1,000,000 P vs NP Frontier",
+    "sponsor": "Clay Mathematics Institute (P vs NP)",
+    "url": "https://www.claymath.org/millennium/p-vs-np/"
+  },
+  "difficulty_score": 98
 }

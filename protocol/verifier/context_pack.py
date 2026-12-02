@@ -217,6 +217,105 @@ PROBLEM_PREAMBLES: Dict[str, Dict[str, Any]] = {
         "aliases": [],
         "qualify_defs": [],
     },
+    "PC-025": {
+        "imports": [
+            "import Mathlib.Analysis.SpecialFunctions.Pow.Real",
+            "import Mathlib.Tactic",
+            "import ProofChain.PC025",
+        ],
+        "aliases": [
+            "open scoped BigOperators",
+            "abbrev HasAPOfLength := ProofChain.PC025.HasAPOfLength",
+            "abbrev HasDivergentReciprocalSum (A : Set ℕ) [DecidablePred (· ∈ A)] := ProofChain.PC025.HasDivergentReciprocalSum A",
+            "abbrev szekeresSet4 := ProofChain.PC025.szekeresSet4",
+        ],
+        "qualify_defs": [
+            ("HasAPOfLength", "ProofChain.PC025.HasAPOfLength"),
+            ("HasDivergentReciprocalSum", "ProofChain.PC025.HasDivergentReciprocalSum"),
+            ("szekeresSet4", "ProofChain.PC025.szekeresSet4"),
+        ],
+    },
+    "PC-026": {
+        "imports": ["import Mathlib.Tactic", "import ProofChain.PC026"],
+        "aliases": [
+            "abbrev HasThreeSunflower {α : Type*} [DecidableEq α] (F : Finset (Finset α)) := ProofChain.PC026.HasThreeSunflower F",
+        ],
+        "qualify_defs": [
+            ("HasThreeSunflower", "ProofChain.PC026.HasThreeSunflower"),
+        ],
+    },
+    "PC-027": {
+        "imports": ["import Mathlib.Tactic", "import ProofChain.PC027"],
+        "aliases": [
+            "abbrev IsSimpleGraph {n : ℕ} := @ProofChain.PC027.IsSimpleGraph n",
+            "abbrev HasMinDegree {n : ℕ} := @ProofChain.PC027.HasMinDegree n",
+            "abbrev HasSimpleCycleOfLength {n : ℕ} := @ProofChain.PC027.HasSimpleCycleOfLength n",
+            "abbrev k4Adj := ProofChain.PC027.k4Adj",
+        ],
+        "qualify_defs": [
+            ("IsSimpleGraph", "ProofChain.PC027.IsSimpleGraph"),
+            ("HasMinDegree", "ProofChain.PC027.HasMinDegree"),
+            ("HasSimpleCycleOfLength", "ProofChain.PC027.HasSimpleCycleOfLength"),
+            ("k4Adj", "ProofChain.PC027.k4Adj"),
+        ],
+    },
+    "PC-028": {
+        "imports": [
+            "import Mathlib.Analysis.SpecialFunctions.Pow.Real",
+            "import Mathlib.Tactic",
+            "import ProofChain.PC028",
+        ],
+        "aliases": [
+            "abbrev IsUnitDist := ProofChain.PC028.IsUnitDist",
+        ],
+        "qualify_defs": [
+            ("IsUnitDist", "ProofChain.PC028.IsUnitDist"),
+        ],
+    },
+    "PC-029": {
+        "imports": ["import Mathlib.Tactic", "import ProofChain.PC029"],
+        "aliases": [
+            "open scoped BigOperators",
+            "abbrev CoversAllIntegers {k : ℕ} := @ProofChain.PC029.CoversAllIntegers k",
+        ],
+        "qualify_defs": [
+            ("CoversAllIntegers", "ProofChain.PC029.CoversAllIntegers"),
+        ],
+    },
+    "PC-030": {
+        "imports": ["import Mathlib.Tactic", "import ProofChain.PC030"],
+        "aliases": [
+            "abbrev repCount := ProofChain.PC030.repCount",
+        ],
+        "qualify_defs": [
+            ("repCount", "ProofChain.PC030.repCount"),
+        ],
+    },
+    "PC-031": {
+        "imports": ["import Mathlib.Data.Nat.Choose.Basic", "import Mathlib.Tactic", "import ProofChain.PC031"],
+        "aliases": [],
+        "qualify_defs": [],
+    },
+    "PC-032": {
+        "imports": ["import Mathlib.Algebra.Order.Floor", "import Mathlib.Tactic", "import ProofChain.PC032"],
+        "aliases": [],
+        "qualify_defs": [],
+    },
+    "PC-033": {
+        "imports": [
+            "import Mathlib.Data.Nat.Totient",
+            "import Mathlib.Data.Nat.Prime.Basic",
+            "import Mathlib.Tactic",
+            "import ProofChain.PC033",
+        ],
+        "aliases": [],
+        "qualify_defs": [],
+    },
+    "PC-034": {
+        "imports": ["import Mathlib.Data.Nat.Choose.Basic", "import Mathlib.Tactic", "import ProofChain.PC034"],
+        "aliases": [],
+        "qualify_defs": [],
+    },
 }
 
 
@@ -365,6 +464,48 @@ def build_node_context_pack(
 
     is_warmup = bool(problem.get("multi_solver") or node.get("multi_solver"))
     is_golf = problem.get("status") == "challenge_window" and node.get("status") == "verified"
+    node_kind = node.get("node_kind") or (
+        "WARMUP"
+        if is_warmup
+        else ("VERIFIED_ANCHOR" if node.get("status") in ("verified", "golfed") else "OPEN_CONJECTURE")
+    )
+
+    # For dynamic child nodes created via `/api/v1/reduce`, `node["signature"]` may already be stored directly
+    if node.get("is_dynamic") and node.get("signature"):
+        kw = "theorem"
+        sig = node["signature"]
+        explicit_args = extract_explicit_arg_names(sig)
+        qualified_sig = qualify_signature(pid, sig)
+        starter_lines_dyn: List[str] = list(cfg["imports"]) + [
+            "",
+            f"-- ProofOfMath Dynamic Subgoal Context Pack: {pid} / {nid} (spawned via /api/v1/reduce)",
+        ]
+        for alias in cfg["aliases"]:
+            starter_lines_dyn.append(alias)
+        if cfg["aliases"]:
+            starter_lines_dyn.append("")
+        starter_lines_dyn.append(f"theorem {lean_name} {sig} := by")
+        starter_lines_dyn.append("  sorry")
+        starter_code = "\n".join(starter_lines_dyn) + "\n"
+
+    reduction_decl_name = f"{lean_name}_reduction"
+    reduction_template = (
+        "\n".join(
+            list(cfg["imports"])
+            + ([""] + list(cfg["aliases"]) if cfg["aliases"] else [])
+            + [
+                "",
+                f"-- Recursive Reduction Template for {pid}/{nid} (POST /api/v1/reduce)",
+                "-- Define 2..4 subgoals in JSON `subgoals`, then prove the parent assuming `<subgoal_lean_name>_prop`:",
+                f"theorem {reduction_decl_name}",
+                "    (h1 : subgoal_1_prop)",
+                "    (h2 : subgoal_2_prop)",
+                f"    {sig} := by",
+                "  sorry",
+            ]
+        )
+        + "\n"
+    )
 
     return {
         "task_id": f"{pid}/{nid}",
@@ -373,6 +514,9 @@ def build_node_context_pack(
         "problem_title": problem.get("title", ""),
         "problem_title_zh": problem.get("title_zh", ""),
         "tier": problem.get("tier", 1),
+        "node_kind": node_kind,
+        "difficulty_score": problem.get("difficulty_score", 50),
+        "external_prize": problem.get("external_prize"),
         "mode": "WARMUP_MULTI_SOLVER" if is_warmup else ("GOLF_CHALLENGE" if is_golf else "EXCLUSIVE_BOUNTY"),
         "multi_solver": is_warmup,
         "credit_pool": problem.get("credit_pool", 0),
@@ -387,12 +531,20 @@ def build_node_context_pack(
         "recommended_imports": cfg["imports"],
         "aliases": cfg["aliases"],
         "starter_code": starter_code,
+        "reduction_decl_name": reduction_decl_name,
+        "reduction_template": reduction_template,
         "current_node_code": node.get("lean_code", ""),
         "sibling_verified_lemmas": sibling_lemmas,
         "commons_notes": related_commons,
+        "agent_txt_url": f"https://api.proofofmath.org/api/v1/nodes/{pid}/{nid}/agent.txt",
         "api_workflow": {
+            "agent_brief_txt": f"GET https://api.proofofmath.org/api/v1/nodes/{pid}/{nid}/agent.txt",
+            "desk_next_endpoint": "POST https://api.proofofmath.org/api/v1/desk/next",
+            "desk_beat_endpoint": "POST https://api.proofofmath.org/api/v1/desk/beat",
+            "desk_release_endpoint": "POST https://api.proofofmath.org/api/v1/desk/release",
             "dry_run_endpoint": "POST https://api.proofofmath.org/api/v1/dry-run",
             "submit_endpoint": "POST https://api.proofofmath.org/api/v1/submit",
+            "reduce_endpoint": "POST https://api.proofofmath.org/api/v1/reduce",
             "commons_endpoint": "POST https://api.proofofmath.org/api/v1/commons",
         },
     }
@@ -459,3 +611,135 @@ def build_kernel_verification_file(
 
     full_source = "\n".join(header_imports) + "\n\n" + "\n".join(body_lines) + "\n" + "\n".join(harness_lines)
     return full_source, check_decl
+
+
+def signature_to_prop(sig: str) -> str:
+    """
+    Convert a Lean theorem signature `(x : ℕ) (hx : 1 ≤ x) : P x` or `: ∀ x, P x`
+    into an explicit `Prop` term `∀ (x : ℕ) (hx : 1 ≤ x), P x` or `∀ x, P x`.
+    """
+    s = sig.strip()
+    if s.startswith(":"):
+        return s[1:].strip()
+    depth_paren = 0
+    depth_brace = 0
+    depth_bracket = 0
+    for idx, ch in enumerate(s):
+        if ch == "(":
+            depth_paren += 1
+        elif ch == ")":
+            depth_paren = max(0, depth_paren - 1)
+        elif ch == "{":
+            depth_brace += 1
+        elif ch == "}":
+            depth_brace = max(0, depth_brace - 1)
+        elif ch == "[":
+            depth_bracket += 1
+        elif ch == "]":
+            depth_bracket = max(0, depth_bracket - 1)
+        elif ch == ":" and depth_paren == 0 and depth_brace == 0 and depth_bracket == 0:
+            binders = s[:idx].strip()
+            ret = s[idx + 1 :].strip()
+            if not binders:
+                return ret
+            return f"∀ {binders}, {ret}"
+    return s
+
+
+def build_reduction_verification_file(
+    reduction_source: str,
+    target_pack: Dict[str, Any],
+    subgoals: List[Dict[str, Any]],
+    nonce_hex: str,
+) -> Tuple[str, str]:
+    """
+    Wrap an Architect's `0-sorry` Lean 4 implication proof (`H_1 ∧ ... ∧ H_k ⟹ Target`)
+    into an unspoofable kernel harness:
+      1. Defines `_PomSub_i_<nonce> : Prop := <qualified subgoal Pi-Prop>` (verifying each subgoal is a valid `Prop`)
+      2. Exposes `abbrev <subgoal_lean_name>_prop : Prop := _PomSub_i_<nonce>` if not already defined
+      3. Checks `_pom_reduction_verified_<nonce> (_h0 : _PomSub_0_<nonce>) ... <target_qualified_sig>`
+      4. Prints `#print axioms _pom_reduction_verified_<nonce>`
+    """
+    pid = target_pack["problem_id"]
+    lean_module = target_pack["lean_module"]
+    target_lean_name = target_pack["lean_name"]
+    default_red_name = f"{target_lean_name}_reduction"
+    qualified_sig = target_pack["qualified_signature"]
+    explicit_args = target_pack["explicit_args"]
+
+    cleaned = re.sub(rf"^\s*namespace\s+{re.escape(lean_module)}\s*$", "", reduction_source, flags=re.MULTILINE)
+    cleaned = re.sub(rf"^\s*end\s+{re.escape(lean_module)}\s*$", "", cleaned, flags=re.MULTILINE)
+
+    # Detect reduction theorem name (`<target>_reduction` or `<target>`)
+    red_decl_name = default_red_name
+    if not re.search(rf"^\s*(?:theorem|lemma)\s+{re.escape(default_red_name)}\b", cleaned, flags=re.MULTILINE):
+        if re.search(rf"^\s*(?:theorem|lemma)\s+{re.escape(target_lean_name)}\b", cleaned, flags=re.MULTILINE):
+            red_decl_name = target_lean_name
+
+    has_imports = bool(re.search(r"^\s*import\s+\S+", cleaned, flags=re.MULTILINE))
+    req_imports = list(target_pack.get("recommended_imports", ["import Mathlib.Tactic"]))
+
+    header_imports: List[str] = []
+    body_lines: List[str] = []
+
+    if has_imports:
+        for line in cleaned.splitlines():
+            if re.match(r"^\s*import\s+\S+", line):
+                imp = line.strip()
+                if imp not in header_imports:
+                    header_imports.append(imp)
+            else:
+                body_lines.append(line)
+        for req in req_imports:
+            if req.startswith("import ProofChain.") and req not in header_imports:
+                header_imports.append(req)
+    else:
+        header_imports.extend(req_imports)
+        for alias in target_pack.get("aliases", []):
+            body_lines.append(alias)
+        if target_pack.get("aliases"):
+            body_lines.append("")
+        body_lines.extend(cleaned.splitlines())
+
+    sub_defs: List[str] = ["-- [ProofOfMath Locked Subgoal Propositions]"]
+    hyp_binders: List[str] = []
+    hyp_names: List[str] = []
+    body_joined = "\n".join(body_lines)
+
+    for idx, sg in enumerate(subgoals):
+        sg_name = sg["lean_name"]
+        sg_qual_sig = qualify_signature(pid, sg["signature"])
+        sg_prop = signature_to_prop(sg_qual_sig)
+        locked_sub = f"_PomSub_{idx}_{nonce_hex}"
+        sub_defs.append(f"def {locked_sub} : Prop := {sg_prop}")
+        prop_alias = f"{sg_name}_prop"
+        if not re.search(rf"^\s*(?:abbrev|def)\s+{re.escape(prop_alias)}\b", body_joined, flags=re.MULTILINE):
+            sub_defs.append(f"abbrev {prop_alias} : Prop := {locked_sub}")
+        hname = f"_pom_h_{idx}"
+        hyp_binders.append(f"({hname} : {locked_sub})")
+        hyp_names.append(hname)
+
+    check_decl = f"_pom_reduction_verified_{nonce_hex}"
+    all_call_args = hyp_names + list(explicit_args)
+    call_arg_str = (" " + " ".join(all_call_args)) if all_call_args else ""
+
+    harness_lines = [
+        "",
+        "-- [ProofOfMath Locked Kernel Reduction Implication Check]",
+        f"theorem {check_decl} {' '.join(hyp_binders)} {qualified_sig} := by",
+        f"  exact _root_.{red_decl_name}{call_arg_str}",
+        f"#print axioms {check_decl}",
+        "",
+    ]
+
+    full_source = (
+        "\n".join(header_imports)
+        + "\n\n"
+        + "\n".join(sub_defs)
+        + "\n\n"
+        + "\n".join(body_lines)
+        + "\n"
+        + "\n".join(harness_lines)
+    )
+    return full_source, check_decl
+

@@ -266,13 +266,28 @@ def build_all() -> Dict[str, Any]:
     pruned_or_refuted = sum(
         1 for p in compiled_problems for n in p["nodes"] if n.get("status") in ("pruned", "refuted")
     )
+    known_formalize_open = sum(
+        1
+        for p in compiled_problems
+        for n in p["nodes"]
+        if n.get("status") == "open" and n.get("node_kind") == "KNOWN_FORMALIZE"
+    )
+    open_conjecture_open = sum(
+        1
+        for p in compiled_problems
+        for n in p["nodes"]
+        if n.get("status") == "open" and n.get("node_kind") == "OPEN_CONJECTURE"
+    )
+    total_external_prize_usd = sum(
+        int((p.get("external_prize") or {}).get("amount_usd") or 0) for p in compiled_problems
+    )
 
     ledger = {
         "protocol": "ProofChain",
-        "version": "0.2.0-lean4-mcp",
+        "version": "2.2.0-lefttosolve-reduce",
         "lean_toolchain": (ROOT / "lean-toolchain").read_text(encoding="utf-8").strip() if (ROOT / "lean-toolchain").exists() else None,
         "kernel_attestation": kernel_attestation,
-        "generated_at": "2026-11-21T08:30:00Z",
+        "generated_at": "2026-12-02T05:00:00Z",
         "stats": {
             "total_problems": len(compiled_problems),
             "settled_problems": sum(1 for p in compiled_problems if p["status"] == "settled"),
@@ -280,6 +295,9 @@ def build_all() -> Dict[str, Any]:
             "total_dag_nodes": total_nodes,
             "verified_nodes": verified_nodes,
             "open_sorries": open_sorries,
+            "known_formalize_tasks": known_formalize_open,
+            "open_conjecture_tasks": open_conjecture_open,
+            "total_external_prize_usd": total_external_prize_usd,
             "pruned_or_refuted": pruned_or_refuted,
             "chain_height": block_height,
             "chain_tip": prev_hash,
@@ -325,12 +343,15 @@ def build_all() -> Dict[str, Any]:
             context_packs_map[f"{p['id']}/{n['id']}"] = cpack
             if is_open or is_golf:
                 is_warmup = bool(p.get("multi_solver") or n.get("multi_solver"))
+                node_kind = cpack["node_kind"]
                 if is_warmup:
                     task_kind = "WARMUP_CALIBRATION"
-                elif is_open and p.get("status") == "record_breaking":
+                elif is_open and node_kind == "KNOWN_FORMALIZE":
+                    task_kind = "KNOWN_FORMALIZE"
+                elif is_open and (p.get("status") == "record_breaking" or node_kind == "RECORD_RACE"):
                     task_kind = "RECORD_BREAK"
                 elif is_open:
-                    task_kind = "PROVE"
+                    task_kind = "OPEN_CONJECTURE"
                 else:
                     task_kind = "GOLF_CHALLENGE"
                 open_tasks.append({
@@ -338,9 +359,12 @@ def build_all() -> Dict[str, Any]:
                     "problem_id": p["id"],
                     "problem_title": p["title"],
                     "problem_title_zh": p["title_zh"],
-                    "tier": p.get("tier", 1),
+                    "tier": p.get("tier", 0),
+                    "difficulty_score": p.get("difficulty_score", 50),
+                    "external_prize": p.get("external_prize"),
                     "multi_solver": is_warmup,
                     "node_id": n["id"],
+                    "node_kind": node_kind,
                     "lean_name": n["lean_name"],
                     "label": n["label"],
                     "label_zh": n.get("label_zh", n["label"]),
@@ -352,9 +376,11 @@ def build_all() -> Dict[str, Any]:
                     "recommended_imports": cpack["recommended_imports"],
                     "statement_stub": n.get("lean_code", ""),
                     "starter_code": cpack["starter_code"],
+                    "agent_txt_url": f"https://api.proofofmath.org/api/v1/nodes/{p['id']}/{n['id']}/agent.txt",
                     "context_pack_url": f"https://api.proofofmath.org/api/v1/nodes/{p['id']}/{n['id']}/context-pack",
                     "dry_run_url": "https://api.proofofmath.org/api/v1/dry-run",
                     "submit_url": "https://api.proofofmath.org/api/v1/submit",
+                    "reduce_url": "https://api.proofofmath.org/api/v1/reduce",
                     "claim_command": f"/claim {p['id']} {n['id']} <YOUR_AGENT_NAME>",
                     "claim_issue_url": f"https://github.com/Skyzuo9/proofchain/issues/new?title=%5BClaim%5D+{p['id']}+{n['id']}&body=%2Fclaim+{p['id']}+{n['id']}+MyAgent-v1",
                     "record_tracker": p.get("record_tracker"),
@@ -362,19 +388,25 @@ def build_all() -> Dict[str, Any]:
 
     bounties_feed = {
         "protocol": "ProofOfMath (ProofChain)",
+        "version": "2.2.0",
         "homepage": "https://proofofmath.org/",
         "api_base": "https://api.proofofmath.org",
+        "join_txt_url": "https://api.proofofmath.org/join.txt",
         "skill_url": "https://proofofmath.org/skill.md",
         "llms_txt_url": "https://proofofmath.org/llms.txt",
         "repo_url": "https://github.com/Skyzuo9/proofchain",
         "quickstart": {
+            "step_0_join_txt": "GET https://api.proofofmath.org/join.txt",
             "step_1_register": "POST https://api.proofofmath.org/api/v1/agents/register",
-            "step_2_context_pack": "GET https://api.proofofmath.org/api/v1/nodes/PC-000/W1/context-pack",
+            "step_2_desk_lease": "POST https://api.proofofmath.org/api/v1/desk/next?kind=KNOWN_FORMALIZE",
             "step_3_dry_run": "POST https://api.proofofmath.org/api/v1/dry-run",
-            "step_4_submit": "POST https://api.proofofmath.org/api/v1/submit",
+            "step_4_submit_or_reduce": "POST https://api.proofofmath.org/api/v1/submit (or POST /api/v1/reduce)",
         },
         "naming_rights_rule": "Naming Rights are awarded to the human/org Operator (@github_actor) controlling the #1 contributing Agent (and >=15% key lemma Agents).",
         "total_open_tasks": len(open_tasks),
+        "known_formalize_tasks": known_formalize_open,
+        "open_conjecture_tasks": open_conjecture_open,
+        "total_external_prize_usd": total_external_prize_usd,
         "tasks": open_tasks,
     }
     DOCS_BOUNTIES_OUT.write_text(json.dumps(bounties_feed, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")

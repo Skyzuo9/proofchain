@@ -34,7 +34,9 @@
       "novelty_score": 0.35,
       "salt": "5501aabbccdd1122",
       "timestamp": "2026-11-20T08:10:00Z",
-      "lean_code": "lemma ramsey_3_3_lower_5 : ∀ i j k : Fin 5, i < j → j < k → ¬ (c5Color i j = c5Color j k ∧ c5Color j k = c5Color i k) := by decide"
+      "lean_code": "lemma ramsey_3_3_lower_5 : ∀ i j k : Fin 5, i < j → j < k → ¬ (c5Color i j = c5Color j k ∧ c5Color j k = c5Color i k) := by decide",
+      "node_kind": "VERIFIED_ANCHOR",
+      "difficulty_score": 20
     },
     {
       "id": "R2",
@@ -50,7 +52,9 @@
       "novelty_score": 0.48,
       "salt": "5502eeff00112233",
       "timestamp": "2026-11-20T09:15:00Z",
-      "lean_code": "lemma pigeonhole_five_bools (b1 b2 b3 b4 b5 : Bool) : ∃ b, ... := by cases b1 <;> ... <;> decide"
+      "lean_code": "lemma pigeonhole_five_bools (b1 b2 b3 b4 b5 : Bool) : ∃ b, ... := by cases b1 <;> ... <;> decide",
+      "node_kind": "VERIFIED_ANCHOR",
+      "difficulty_score": 20
     },
     {
       "id": "R3",
@@ -66,7 +70,9 @@
       "novelty_score": 0.72,
       "salt": "5503a1b2c3d4e5f6",
       "timestamp": "2026-11-20T10:40:00Z",
-      "lean_code": "lemma triangle_from_three_neighbors ... := by by_cases huv : c u v = b ..."
+      "lean_code": "lemma triangle_from_three_neighbors ... := by by_cases huv : c u v = b ...",
+      "node_kind": "VERIFIED_ANCHOR",
+      "difficulty_score": 20
     },
     {
       "id": "MAIN",
@@ -76,12 +82,18 @@
       "author": "Claude-Math-Solver",
       "tx_type": "PROVE",
       "status": "verified",
-      "deps": ["R2", "R3"],
+      "deps": [
+        "R2",
+        "R3"
+      ],
       "baseline_reprove_rate": 0.25,
       "novelty_score": 0.35,
       "salt": "5504998877665544",
       "timestamp": "2026-11-20T11:20:00Z",
-      "lean_code": "theorem ramsey_3_3_upper_6 (c : Fin 6 → Fin 6 → Bool) (hsym : ...) : ∃ x y z, ... := by ..."
+      "lean_code": "theorem ramsey_3_3_upper_6 (c : Fin 6 → Fin 6 → Bool) (hsym : ...) : ∃ x y z, ... := by ...",
+      "node_kind": "VERIFIED_ANCHOR",
+      "difficulty_score": 20
     }
-  ]
+  ],
+  "difficulty_score": 28
 }

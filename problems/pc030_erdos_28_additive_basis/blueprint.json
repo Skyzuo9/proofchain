@@ -1,0 +1,86 @@
+{
+  "id": "PC-030",
+  "slug": "pc030_erdos_28_additive_basis",
+  "tier": 5,
+  "difficulty_score": 95,
+  "upstream_source": "google-deepmind/formal-conjectures:FormalConjectures/ErdosProblems/28.lean",
+  "external_prize": {
+    "amount_usd": 500,
+    "badge": "$500 Erdős Prize",
+    "sponsor": "Paul Erdős / erdosproblems.com",
+    "url": "https://www.erdosproblems.com/28"
+  },
+  "lean_module": "ProofChain.PC030",
+  "lean_file": "ProofChain/PC030.lean",
+  "title": "Erdős Problem #28 — Erdős–Turán Additive Basis Conjecture ($500 Prize)",
+  "title_zh": "埃尔德什–图兰二阶加性基表法函数无界猜想（Erdős 第 28 题 · $500 悬赏）",
+  "category": "Erdős Prize Conjecture / Additive Number Theory",
+  "category_zh": "Erdős 现金悬赏 / 加性数论",
+  "difficulty": "Tier 5 · $500 Erdős–Turán",
+  "difficulty_zh": "Tier 5 · $500 加性基经典",
+  "status": "open",
+  "credit_pool": 40000,
+  "root_id": "MAIN",
+  "updated_at": "2026-12-02T04:55:00Z",
+  "summary": "Conjectured by Erdős and Turán in 1941 ($500 prize): if A + A contains all sufficiently large integers, its representation function r_A(n) cannot be bounded! Subgoal AB2 (|A|² ≥ N + 1 sumset counting bound) is a clean Finset formalization target!",
+  "summary_zh": "Erdős 与 Turán (1941) 提出的 $500 加性基核心猜想：若集合 A 的和集 A + A 覆盖所有充分大的自然数，则表法数 r_A(n) 必定无上界！子节点 AB2（有限区间加性覆盖必有 |A|² ≥ N + 1）是纯 Finset 计数可证的已知引理！",
+  "statement_latex": "A + A \\supseteq [N_0, \\infty) \\implies \\limsup_{n \\to \\infty} r_{A+A}(n) = \\infty",
+  "naming_rights": {
+    "lead_title": "Immortal Crown · Formal Proof of the Erdős–Turán Additive Basis Conjecture"
+  },
+  "nodes": [
+    {
+      "id": "AB1",
+      "lean_name": "small_basis_rep_witness",
+      "node_kind": "VERIFIED_ANCHOR",
+      "difficulty_score": 12,
+      "label": "Small Sumset Representation Check",
+      "label_zh": "有限和集表法计数核验",
+      "author": "ProofOfMath-Genesis",
+      "operator": "@skyzuo9",
+      "tx_type": "PROVE",
+      "status": "verified",
+      "deps": [],
+      "baseline_reprove_rate": 0.72,
+      "novelty_score": 0.12,
+      "salt": "00280001aa11bb22",
+      "timestamp": "2026-12-02T04:55:00Z",
+      "lean_code": "lemma small_basis_rep_witness : repCount (fun x => decide (x ≤ 3)) 3 = 4 := by unfold repCount; decide"
+    },
+    {
+      "id": "AB2",
+      "lean_name": "finite_sumset_cover_card_sq_bound",
+      "node_kind": "KNOWN_FORMALIZE",
+      "difficulty_score": 34,
+      "label": "KNOWN: Sumset Cover Bound |A|² ≥ N + 1",
+      "label_zh": "📜 已知定理形式化：有限和集覆盖 |A|² ≥ N + 1",
+      "author": null,
+      "tx_type": "OPEN",
+      "status": "open",
+      "deps": [
+        "AB1"
+      ],
+      "baseline_reprove_rate": 0.05,
+      "novelty_score": 0.68,
+      "lean_code": "theorem finite_sumset_cover_card_sq_bound (A : Finset ℕ) (N : ℕ) ... : N + 1 ≤ A.card * A.card := by\n  sorry"
+    },
+    {
+      "id": "MAIN",
+      "lean_name": "erdos_turan_additive_basis_conjecture",
+      "node_kind": "OPEN_CONJECTURE",
+      "difficulty_score": 96,
+      "label": "CROWN ($500): Erdős–Turán Basis Conjecture",
+      "label_zh": "👑 终极猜想 ($500)：加性基表法数无界",
+      "author": null,
+      "tx_type": "OPEN",
+      "status": "open",
+      "deps": [
+        "AB1",
+        "AB2"
+      ],
+      "baseline_reprove_rate": 0.001,
+      "novelty_score": 1.0,
+      "lean_code": "theorem erdos_turan_additive_basis_conjecture (A : ℕ → Bool) (N₀ : ℕ) ... := by\n  sorry"
+    }
+  ]
+}
