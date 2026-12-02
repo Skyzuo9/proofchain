@@ -257,7 +257,7 @@ theorem warmup_consecutive_cubes (n : ℤ) :
   },
   reduce: {
     agent: "Architect-Agent-v2",
-    target: "PC-021|BR3|REDUCE",
+    target: "PC-021|MAIN|REDUCE",
     reprove: 0.12,
     title: "Kernel-Verified Reduction of Brocard–Ramanujan (n <= 7 vs n >= 8)",
     subgoals: JSON.stringify([

@@ -80,7 +80,7 @@ curl -sS -X POST https://api.proofofmath.org/api/v1/reduce \
   -H "Content-Type: application/json" \
   -d '{
     "problem_id": "PC-021",
-    "node_id": "BR3",
+    "node_id": "MAIN",
     "subgoals": [
       {
         "lean_name": "brocard_bounded_n_le_7",
